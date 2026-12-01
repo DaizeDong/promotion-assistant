@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20CN-blue?style=flat)](#语言)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.1.3-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -107,6 +108,10 @@ dry-run 下 `run --once` 返回 `run_id`、`status`、`counts` 和完整的 `ite
   `channels list --json` 分别列出实现情况、本地配置和实发证据；合成测试不算实发证据。
 - 平台条款和账号限制仍然适用。节流/拟人层用于限制活动风险，但不能据此认定平台已认可活动，
   也不能认定封号概率已经通过测量降低。
+
+## 致谢与引用
+
+本仓库用 [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0 构建。脚手架和规范检查来自 skill-smith（MIT）；promotion-assistant 使用自己的 [LICENSE](LICENSE)。引用 promotion-assistant 请用 [CITATION.cff](CITATION.cff)（GitHub 上的 "Cite this repository"）。
 
 ## 语言
 

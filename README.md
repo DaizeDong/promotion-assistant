@@ -6,6 +6,7 @@ Plan product promotion across channels, review each destination, and track funne
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20CN-blue?style=flat)](#languages)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.1.3-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -122,6 +123,10 @@ See [CONFIG.md](CONFIG.md) for PRIVATE storage and run/resume behavior.
   implementation, local configuration and live proof; synthetic tests never count as live proof.
 - Platform terms and account restrictions still apply. The throttle/humanize layer is intended
   to limit activity risk; this does not establish platform approval or a measured reduction in bans.
+
+## Acknowledgements and Citation
+
+Built with [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0. The scaffold and conformance checks come from skill-smith (MIT); promotion-assistant keeps its own [LICENSE](LICENSE). To cite promotion-assistant, use [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).
 
 ## Languages
 

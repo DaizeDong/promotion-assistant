@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use promotion-assistant, please cite it as below."
+title: promotion-assistant
+type: software
+authors:
+  - alias: DaizeDong
+abstract: "Automate multi-channel product promotion (email/posts/forum/DM), track conversion funnel, self-tune via feedback."
+version: "0.1.3"
+license: MIT
+repository-code: "https://github.com/DaizeDong/promotion-assistant"
+url: "https://github.com/DaizeDong/promotion-assistant"
+references:
+  - type: software
+    title: skill-smith
+    authors:
+      - alias: DaizeDong
+    version: "0.2.0"
+    license: MIT
+    repository-code: "https://github.com/DaizeDong/skill-smith"
+    url: "https://github.com/DaizeDong/skill-smith"

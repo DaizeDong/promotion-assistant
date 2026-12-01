@@ -7,8 +7,7 @@ and readers merge every lane, so two machines never edit the same file; funnel c
 (metrics.py), so weights stay hot-swappable and reward is re-computable.
 
 HARD: propensity_p + policy_version MUST be present on any event produced by a bandit
-decision (off-policy de-biasing needs them). validate_event() enforces the schema; the
-acceptance gate (E8/E10) checks completeness.
+decision (off-policy de-biasing needs them). validate_event() enforces the schema.
 """
 from __future__ import annotations
 

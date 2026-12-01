@@ -15,7 +15,7 @@ from __future__ import annotations
 try:
     from . import compliance as _compliance  # package import (via scripts.content)
 except ImportError:
-    import compliance as _compliance         # flat import (tests add scripts/ to sys.path)
+    import compliance as _compliance         # flat import (scripts/ on sys.path)
 
 DIRECTORIES = [
     "https://disboard.org/  (tags: openai, chatbot, api)",

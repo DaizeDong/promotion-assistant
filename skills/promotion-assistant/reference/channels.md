@@ -17,7 +17,7 @@ silent skip.
 ## 覆盖式 blast, bulk email (deliverability = infrastructure)
 SPF+DKIM+DMARC mandatory; isolate sender reputation with a **shadow subdomain** (not the apex);
 custom tracking domain. Mailbox **pool + rotation** (3-5 boxes, pick `sent_today<cap` & healthy).
-Warmup ≥2 weeks ramp. Spintax + per-account variants for uniqueness. Opens are MPP-inflated →
+Warmup ≥2 weeks ramp. Write per-account copy variants; identical copy across boxes is flagged. Opens are MPP-inflated →
 optimize on **click/reply/conversion/unsub/complaint**, not opens.
 
 ## 精准式 precision, forum replies + DMs
@@ -30,7 +30,7 @@ auto-DM = instant ban. IG/LinkedIn auto-DM = deferred (IG 2026: ~200/hr, 1 DM/us
 
 The local registry (`scripts/providers.py:build_registry`) ships **email**, **own-server Discord**,
 **Mastodon** and **Bluesky** as `LIVE_TRANSPORT` paths, all gated by product and per-channel
-authorization plus their transport prerequisites. Implemented adapters and local tests do not
-establish real publication; live acceptance requires confirmed provider receipts from the
+authorization plus their transport prerequisites. Implemented adapters do not establish real
+publication; live acceptance requires confirmed provider receipts from the
 configured owned account. Reddit, JanitorAI-card, Product Hunt and Hacker News use implemented
 manual preparation paths, with publication performed by a human. X remains a **deferred-gap**.

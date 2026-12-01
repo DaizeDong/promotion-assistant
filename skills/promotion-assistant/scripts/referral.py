@@ -20,7 +20,7 @@ import re
 try:
     from . import compliance as _compliance  # package import (via scripts.content)
 except ImportError:
-    import compliance as _compliance         # flat import (tests add scripts/ to sys.path)
+    import compliance as _compliance         # flat import (scripts/ on sys.path)
 
 _SAFE = re.compile(r"[^a-z0-9]+")
 

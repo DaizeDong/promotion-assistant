@@ -11,7 +11,7 @@ pattern. So this layer also exposes session-density / navigation-variance hooks 
 provider layer must honor (here we model density + lognormal inter-action gaps).
 
 State persists in metrics/throttle-state.json. Pure-Python, deterministic under an injected
-clock + RNG seed so the acceptance gate (E4) can assert "0 over-limit, backoff correct".
+clock + RNG seed.
 """
 from __future__ import annotations
 

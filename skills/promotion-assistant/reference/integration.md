@@ -11,7 +11,7 @@ same fields. It passes no review overrides: ambiguous new obligations return `ER
 for operator review, while an unchanged request can replay even after its task is completed.
 NEVER read its `.db` or build SQL. Each promo item:
 - `--source promotion-assistant`
-- `--idempotency-key promotion:<sha256 of product/campaign/arm/channel/account/action/date>` (same obligation/date retries use the same key; E12 requires an available compatible helper)
+- `--idempotency-key promotion:<sha256 of product/campaign/arm/channel/account/action/date>` (same obligation/date retries use the same key)
 - `--ext '{"x_promotion_campaign_id":..,"x_promotion_arm_id":..,"x_promotion_channel":..,"x_promotion_utm":..}'`
 - `--due-at <ISO>` drives the human-paced cadence; `transition` records funnel progress.
 Cross-channel dependencies use `block/--blocker-id`. Do not assume the installed helper supports a flag or receipt format without checking it.

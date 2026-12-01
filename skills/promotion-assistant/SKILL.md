@@ -89,8 +89,8 @@ The source thread and final `give` or `ask` type are required for every particip
 2. **Compliance fail-closed.** No physical address / no unsubscribe / suppressed recipient / EU
    recipient without a lawful basis → the send is rejected, not warned. CAN-SPAM + GDPR are gates.
 3. **Throttle + humanize.** token-bucket + AIMD (429 → halve + cooldown), warmup state machine (no
-   level-skipping), lognormal jitter, per-account variants + content-hash dedup. Random delay alone
-   is NOT safety.
+   level-skipping), lognormal jitter. Random delay alone is NOT safety. The engine does not vary
+   copy per account; give each account its own arm rather than reusing identical copy.
 4. **Private storage.** Real copy, audiences, consent and runtime DATA are versioned in the
    PRIVATE companion. Credential values stay in the external credential vault and are never
    versioned anywhere; the companion's `runtime.env` names them by `cv://` reference; see

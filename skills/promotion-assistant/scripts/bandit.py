@@ -11,8 +11,7 @@ so off-policy estimators (IPS/DR) can de-bias later. Reward is supplied by metri
 multi-objective scalarization with STRONG NEGATIVE terms for ban/spam/unsub), so the bandit
 learns to avoid compliance red-lines instead of optimizing pure engagement (anti-Goodhart).
 
-Pure stdlib (random.gauss-free Beta via two Gammas). Deterministic under an injected RNG so the
-acceptance gate (E2/E3) can measure regret + drift recovery.
+Pure stdlib (random.gauss-free Beta via two Gammas). Deterministic under an injected RNG.
 """
 from __future__ import annotations
 

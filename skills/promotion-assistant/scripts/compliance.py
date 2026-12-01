@@ -7,8 +7,7 @@ send" path. A missing physical address, a missing unsubscribe, a suppressed reci
 or an EU recipient without a lawful basis -> REJECT.
 
 check() returns (ok: bool, reasons: list[str]). dispatch.py calls it before the outbound
-exit; the acceptance gate (E5) feeds it deliberately-broken payloads and asserts 100%
-rejection.
+exit and rejects on any reason.
 
 EVASION HARDENING (v0.1.2): the matchers used to be trivially bypassable —
   * banned-claim / body text via zero-width chars (U+200B..) and homoglyphs (Cyrillic/Greek

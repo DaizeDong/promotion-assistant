@@ -39,6 +39,3 @@ The adapter itself can return matching not_applied evidence before invoking a he
 header safety, recipient validation or frozen rendering checks fail. Those actions can be retried
 with the same saved key after setup is corrected. An uncertain action requires authoritative
 not-applied evidence before retry; this source does not ship a provider reconciliation lookup.
-
-Synthetic tests exercise this protocol through a process seam. They establish local contract
-behavior only and do not prove the installed helper, mailbox or delivery service.

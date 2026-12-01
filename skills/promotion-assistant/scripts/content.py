@@ -17,7 +17,7 @@ from __future__ import annotations
 try:
     from . import compliance as _compliance  # package import (via scripts.content)
 except ImportError:
-    import compliance as _compliance         # flat import (tests add scripts/ to sys.path)
+    import compliance as _compliance         # flat import (scripts/ on sys.path)
 
 # Each frontend: how a user points it at an OpenAI-compatible gateway. Facts kept generic + honest;
 # the skill renders the wrapper, the human verifies specifics before publishing.

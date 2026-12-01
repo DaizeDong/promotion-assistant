@@ -433,7 +433,7 @@ def main(argv=None):
         return args.fn(args)
     except _config.ConfigError as e:
         sys.stderr.write("promotion-assistant: no usable config (%s)\n" % e)
-        sys.stderr.write("  -> create a skeleton with `python scripts/init_config.py --out <dir>`, "
+        sys.stderr.write("  -> create a skeleton with `python skills/promotion-assistant/scripts/init_config.py --out <dir>`, "
                          "then fill and commit the separate PRIVATE companion. Check it with "
                          "`python scripts/cli.py --config <dir> init`.\n")
         return 2

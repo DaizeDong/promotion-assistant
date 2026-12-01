@@ -12,7 +12,8 @@ An explicit `--config` / `--config-dir` path is authoritative. Otherwise `script
 
 1. `$PROMOTION_ASSISTANT_CONFIG`.
 2. The proven sibling `promotion-assistant-config/` beside this repository, through the installed
-   `fleet_guards.runtime` companion resolver.
+   `fleet_guards.runtime` companion resolver. Without that package every command fails with the
+   install instruction.
 
 A set but missing or malformed selection fails without falling through to another product, and
 when nothing resolves the engine fails closed; it never invents a default product. The selected

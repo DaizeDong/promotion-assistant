@@ -27,8 +27,8 @@ built this way is in [SKILL.md](skills/promotion-assistant/SKILL.md#why-it-is-bu
 /plugin install github:DaizeDong/promotion-assistant
 ```
 
-Or clone it into `~/.claude/plugins/promotion-assistant`. It needs Python 3.11+ and Git; JSON
-configuration needs no third-party package, YAML needs PyYAML. Planning needs a compatible
+Or clone it into `~/.claude/plugins/promotion-assistant`. It needs Python 3.11+, Git and the
+`fleet_guards` runtime package, which resolves the companion; YAML configuration also needs PyYAML. Planning needs a compatible
 `schedule-reminder` install
 ([integration](skills/promotion-assistant/reference/integration.md)).
 

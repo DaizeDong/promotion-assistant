@@ -5,7 +5,7 @@ Every platform = one `Provider` with `publish/engage/dm/read_metrics`. Quota tab
 table. A platform with no compliant automated transport is a registered **deferred-gap**, never a
 silent skip.
 
-## 覆盖式 blast, multi-platform posting (graded by ban-risk)
+## 覆盖式 Blast, Multi-Platform Posting (Graded by Ban Risk)
 | tier | channels | automation |
 |---|---|---|
 | safe-auto | own Discord announce, Mastodon, Bluesky, Reddit OAuth (per-sub, slow) | official API publish allowed |
@@ -14,13 +14,13 @@ silent skip.
 | human event | Product Hunt (Tue/Wed/Thu 12:01 PST, never solicit votes), HN Show HN (gateless demo, neutral title, never vote-ring) | skill only preps warmup list + launch-day notify + post-launch metrics |
 | unique surface | JanitorAI character-card proxy-guide | templated visual guide; built-in SEO |
 
-## 覆盖式 blast, bulk email (deliverability = infrastructure)
+## 覆盖式 Blast, Bulk Email (Deliverability Is Infrastructure)
 SPF+DKIM+DMARC mandatory; isolate sender reputation with a **shadow subdomain** (not the apex);
 custom tracking domain. Mailbox **pool + rotation** (3-5 boxes, pick `sent_today<cap` & healthy).
 Warmup ≥2 weeks ramp. Write per-account copy variants; identical copy across boxes is flagged. Opens are MPP-inflated →
 optimize on **click/reply/conversion/unsub/complaint**, not opens.
 
-## 精准式 precision, forum replies + DMs
+## 精准式 Precision, Forum Replies and DMs
 Behavioral detection scores against the account's **own activity-DNA baseline** (relative, not
 absolute), two accounts at the same volume get different outcomes. Control session density,
 navigation variance, interaction texture. Random delay only changes timing, not pattern. Ramp:

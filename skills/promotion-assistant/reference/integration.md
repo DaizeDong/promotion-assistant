@@ -1,6 +1,6 @@
 # L1, Orchestration + base integrations (reuse, never reimplement)
 
-## schedule-reminder (the only scheduling surface)
+## schedule-reminder (the Only Scheduling Surface)
 `scripts/schedule_bridge.py` shells out to the schedule-reminder base CLI (`reminder.py <verb>` with the arguments listed in the bridge; its path is resolved from `$PROMO_REMINDER_PY`, default a generic per-tool location) and
 requires JSON stdout. It does not pass `--json`; setup must verify installed helper compatibility.
 Set `PROMO_REMINDER_PY` to the installed helper and run `python "$PROMO_REMINDER_PY" ensure --help`.
@@ -28,13 +28,13 @@ Adjacent `.<digest>.json-<suffix>` staging and lock files are source-declared. P
 files until transaction and registration outcomes are known. Scheduling completes only after
 successful JSON receipts with task IDs; failed or unavailable registration makes `plan` fail.
 
-## Alerts (Discord relay, one-way Claude→phone)
+## Alerts (Discord Relay, One-Way)
 Periodic `due` reminders ride schedule-reminder's own tick/relay. `scripts/alert.py` is ONLY for
 promotion EXCEPTIONS that must page now: ban/shadowban, deliverability drop, unsub spike, a dry-run
 that caught a would-be real send, a warmup milestone. It calls the local notifier (path resolved
 from `$PROMO_NOTIFIER_PY`, default a generic per-tool location); keep it a dedicated push channel.
 
-## Email transport
+## Email Transport
 The email adapter requires the explicit [reviewed-email-v1 contract](email-helper-contract.md).
 The helper path is resolved from PROMO_SEND_GMAIL; a legacy helper's mere presence is not readiness.
 Sender, recipient, subject and complete rendered body are frozen in the request, and the helper
@@ -42,7 +42,7 @@ receipt must prove the matching request digest and sender. This repository does 
 a separately installed helper supports the contract. Automated dispatch still requires both live
 gates and fresh compliance review.
 
-## Long-run shape
+## Long-Run Shape
 Queue-over-bare-cron (Postiz-style): a repeatable job runs the daily calendar refresh + health
 sweep; delayed jobs fire scheduled posts with jitter. Token failure does NOT retry, it alerts and
 waits for re-authorization. A dead-man-switch heartbeat catches a missed daily sweep.

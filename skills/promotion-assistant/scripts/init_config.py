@@ -5,10 +5,10 @@ Mode B (secrets gitignored). Deterministic + template-driven: re-running with th
 produces byte-identical skeleton files, so two people generate the same structure (E4). Never
 writes or echoes secrets.
 
-This mirrors CONFIG.md and reference/config-schema.md. It writes setup guidance for
+This mirrors reference/config.md. It writes setup guidance for
 selected-root runtime.env. No companion apply helper or MCP template is required.
 
-Discovery convention the skill uses (also in CONFIG.md, E2): $PROMOTION_ASSISTANT_CONFIG, then
+Discovery convention the skill uses (also in reference/config.md, E2): $PROMOTION_ASSISTANT_CONFIG, then
 the proven sibling promotion-assistant-config through the fleet-guards companion resolver.
 
 Usage:
@@ -83,7 +83,7 @@ it does not execute this companion directory or modify host-wide settings.
 """
 
 RUNBOOKS = {
-    'new-machine.md': '# New machine\n\nRestore the PRIVATE companion and the external credential vault. Select the root with PROMOTION_ASSISTANT_CONFIG, then run the source scripts/verify_config.py. runtime.env binds credentials as cv:// references (keys in CONFIG.md). READY is local configuration/resource proof only.\n',
+    'new-machine.md': '# New machine\n\nRestore the PRIVATE companion and the external credential vault. Select the root with PROMOTION_ASSISTANT_CONFIG, then run the source scripts/verify_config.py. runtime.env binds credentials as cv:// references (keys in the source reference/config.md). READY is local configuration/resource proof only.\n',
     'live-authorize.md': '# Live authorization\n\nStore the channel credentials in the external credential vault, bind them in runtime.env as cv:// references (never values) and verify the selected root with source doctor. Product send_mode=live and separate process-local PROMO_LIVE_AUTHORIZED_<CHANNEL> remain required.\n',
     'ban-recovery.md': '# Recovery\n\nPause dispatch and reconcile state, scheduling receipts and unresolved provider outcomes before retrying. Preserve all protected lock and receipt files until their dependencies close.\n',
 }
@@ -136,7 +136,7 @@ def main():
     print("  2) Per channel: channels/<slug>/policy.json (caps/gap/warmup/backoff) +")
     print("     secrets/<slug>.env.template (key names only). Credential values stay in your external")
     print("     credential vault; never write them into this repository.")
-    print("  3) Write runtime.env with the channel keys (source CONFIG.md) as cv://<record>/<credential>")
+    print("  3) Write runtime.env with the channel keys (source reference/config.md) as cv://<record>/<credential>")
     print("     references, then run source doctor.")
     print("  4) export %s=%s   (or use the default path)" % (PRIMARY_ENV, out))
     print("  5) python scripts/verify_config.py   # doctor: confirms the config is ready")

@@ -5,7 +5,7 @@ shadowban newcomers (the canonical case: posting in a subreddit's weekly megathr
 only path that both works and stays within the rules is a *real* account's *genuine* participation.
 The copilot augments that participation; it never fabricates it.
 
-## Governing invariant (do not weaken)
+## Governing Invariant (Do Not Weaken)
 
 > A human is always the publisher and endorser. This module augments a real person's genuine
 > participation, but never fakes participation and never evades a platform's safety systems.
@@ -22,7 +22,7 @@ and discards their *intent* where that intent was detection-evasion or undisclos
 posting. It extends `ManualPrepProvider`'s compliance-by-construction (LIVE_TRANSPORT=False) from
 "place copy on a hostile surface" to "help a real person participate genuinely."
 
-## Pipeline (5 stages, human in the loop at every one)
+## Pipeline (Five Stages, Human in the Loop at Each)
 
 | Stage | What it does | Egress |
 |---|---|---|
@@ -73,19 +73,19 @@ is no inter-post timing jitter tuned to survive detection.
 - `scripts/participation.py`: pure functions (scoring, red-flag veto, draft prompt, ledger,
   readiness, pacing). No network.
 - `scripts/reddit_read.py`: read-only access, meaning `site:reddit.com` query construction, official
-  OAuth token + `fetch_new`, listing→schema parsing. Network calls are injectable (testable).
+  OAuth token + `fetch_new`, listing→schema parsing. Network calls are injectable.
 - `orchestrate.record_participation(url)`: the attribution loop (a `drafted` event → the human's
   real `sent` permalink).
 
 ## Setup
 
 Register a Reddit "script" app at reddit.com/prefs/apps; store credentials in your external
-credential store and generate the gitignored `secrets/reddit.env` from it under [CONFIG.md](../../../CONFIG.md#private-credentials-e6): `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USERNAME`,
+credential store and generate the gitignored `secrets/reddit.env` from it under [config.md](config.md#credentials): `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USERNAME`,
 `REDDIT_PASSWORD`, `REDDIT_USER_AGENT`. Without it, `discover` degrades to emitting search queries
 you run through your own tooling. The copilot never stores or echoes secrets.
 
 
-## Recording the actual contribution
+## Recording the Actual Contribution
 
 Draft output includes its event ID and normalized source thread. After editing and posting by hand,
 record the final contribution with --thread, --draft-id and --type give|ask. Classification describes

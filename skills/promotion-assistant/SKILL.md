@@ -8,9 +8,22 @@ description: Automate multi-channel product promotion (email/posts/forum/DM), tr
 The public skill owns the channel matrix, six-layer funnel, selection and compliance logic.
 Product limits, audiences, copy and credentials belong in the selected PRIVATE companion.
 Live promotional dispatch requires product live mode and per-channel authorization.
-See [design rationale](../../PHILOSOPHY.md) and [configuration](../../CONFIG.md).
 
-## When to use / when to stop
+## Why It Is Built This Way
+
+- **Stable methods, private policy.** The funnel, selection rule and compliance gate are reusable;
+  caps, audiences, copy and thresholds change per product. Provider resources bind to the selected
+  companion on every dispatch, so switching products never inherits another product's credentials.
+- **Outreach is irreversible.** Simulation is the default, compliance is checked on every dispatch,
+  and an uncertain provider reply is reconciled, never blindly retried. Simulated events exercise
+  the pipeline; they prove neither delivery nor conversion.
+- **Reuse, don't copy, neighboring engines.** Scheduling, alerts and email belong to their own
+  tools, called through their supported interfaces, so no second copy of their state exists.
+- **Learning is bookkeeping.** The bandit is only as good as event identity and attribution:
+  durable run and observation receipts let retries reuse a decision without crediting the same
+  observation twice.
+
+## When to Use and When to Stop
 
 - **Use** when promoting a *shipped* product across many channels with quantified feedback: bulk
   email + multi-platform posting (覆盖式) and forum replies + DMs (精准式), with daily multi-account
@@ -19,21 +32,25 @@ See [design rationale](../../PHILOSOPHY.md) and [configuration](../../CONFIG.md)
   → `market-intel`. Scheduling/reminders themselves → this skill *delegates* to the
   `schedule-reminder` base (it does not reimplement scheduling).
 
-## Architecture (six layers, two repos, load `reference/<shard>.md` on demand)
+## Architecture (Six Layers, Two Repos)
 
 | layer | job | shard |
 |---|---|---|
-| L0 config/creds | locate per-product config and PRIVATE credentials (`PROMOTION_ASSISTANT_CONFIG`) | `reference/config-schema.md` |
+| L0 config/creds | locate per-product config and PRIVATE credentials (`PROMOTION_ASSISTANT_CONFIG`); setup, switching, companion storage | `reference/config.md` |
 | L1 orchestration | plan→`schedule-reminder`; run `--once/--daemon`; alerts→Discord relay | `reference/integration.md` |
 | L2 channels | one provider/platform (`publish/engage/dm/read_metrics`) | `reference/channels.md` |
 | L3 compliance/throttle | fail-closed gate + token-bucket+AIMD + warmup + the dry-run exit | `reference/compliance.md` |
 | L4 metrics | six-layer funnel + UTM/ref attribution + shadowban probe | `reference/metrics.md` |
 | L5 decision | Thompson-Sampling bandit (discounted, non-stationary) | `reference/bandit.md` |
+| runs | reviewed runs, resume, owned-account identity, manual prep | `reference/runs.md` |
+
+Load `reference/email-helper-contract.md` when setting up or debugging the email channel, and
+`reference/participation.md` before any `participate` command.
 
 Two repos: this **public, product-agnostic** skill (no copy, no creds) + one **private per-product
 config** repo. Everything product-specific is config.
 
-## Three modules (one job, ≤3)
+## Three Modules
 
 1. **覆盖式 (blast)**, bulk email (deliverability = pool + warmup + SPF/DKIM/DMARC, click/reply/conv
    not opens) and multi-platform posting graded by ban-risk (own Discord/Mastodon/Bluesky first).
@@ -80,7 +97,7 @@ python scripts/cli.py doctor                       # health / compliance / dry-r
 Use `--draft-id` when recording a post based on a generated draft; use its printed event ID.
 The source thread and final `give` or `ask` type are required for every participation record.
 
-## Hard rules (never violate)
+## Hard Rules (Never Violate)
 
 1. **dry-run is the default.** Every real send/post/DM goes through the single `dispatch()` exit,
    which fail-closed asserts `product.json.send_mode=="live"` **and** env
@@ -94,15 +111,15 @@ The source thread and final `give` or `ask` type are required for every particip
 4. **Private storage.** Real copy, audiences, consent and runtime DATA are versioned in the
    PRIVATE companion. Credential values stay in the external credential vault and are never
    versioned anywhere; the companion's `runtime.env` names them by `cv://` reference; see
-   [CONFIG.md](../../CONFIG.md#private-credentials-e6). No real values belong in this public skill tree.
+   [config.md](reference/config.md#credentials). No real values belong in this public skill tree.
 5. **Don't reimplement the base.** Scheduling → `schedule-reminder` CLI only (never its .db/SQL);
    alerts → the configured Discord relay; email → the configured `reviewed-email-v1` helper.
 6. **Failure = explicit gap.** A channel with no compliant automated transport is registered as a
    `deferred-gap`, never silently dropped.
 7. **Review and resume.** `run --run-id ID` freezes full per-destination payloads; `run --run-id ID
    --resume` uses that saved set and rechecks consent/suppression. Completed items never repeat.
-   Uncertain provider outcomes require reconciliation proof before retry; see [CONFIG.md](../../CONFIG.md).
+   Uncertain provider outcomes require reconciliation proof before retry; see [runs.md](reference/runs.md).
 
-## Progressive loading
+## Progressive Loading
 
 This `SKILL.md` is the only always-loaded file. Read `reference/<shard>.md` on demand, one at a time.

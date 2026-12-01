@@ -5,13 +5,11 @@
   "rationale": "Runtime behavior consumes a selected PRIVATE product configuration and validates capability-specific readiness.",
   "documentation": [
     "README.md",
-    "README_CN.md",
-    "CONFIG.md",
-    "DATA.md"
+    "skills/promotion-assistant/reference/config.md"
   ],
   "settings": {
-    "schema_document": "CONFIG.md",
-    "discovery_document": "CONFIG.md",
+    "schema_document": "skills/promotion-assistant/reference/config.md",
+    "discovery_document": "skills/promotion-assistant/reference/config.md",
     "environment": "PROMOTION_ASSISTANT_CONFIG",
     "aliases": [],
     "precedence": [

@@ -1,9 +1,13 @@
-# L2, Channel matrix (dual-line engine)
+# L2, Channel Matrix (Dual-Line Engine)
 
 Every platform = one `Provider` with `publish/engage/dm/read_metrics`. Quota tables are
 **hot-swappable config**; runtime response headers (`RateLimit-*`/`Retry-After`/429) win over any
 table. A platform with no compliant automated transport is a registered **deferred-gap**, never a
 silent skip.
+
+Platform limits, prices, launch windows and terms below are guidance that changes without notice.
+Before advising on or configuring a channel, check the platform's current developer docs, rate-limit
+pages and terms, and prefer what they say over the numbers here.
 
 ## 覆盖式 Blast, Multi-Platform Posting (Graded by Ban Risk)
 | tier | channels | automation |

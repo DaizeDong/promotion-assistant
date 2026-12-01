@@ -58,7 +58,7 @@ as `cv://<record>/<credential>` references into the external credential vault, r
 source reads them. Anything here is **gitignored** (see ../.gitignore).
 
 Only `*.env.template` files and this README are committed. On a new machine restore the credential
-vault, then run `python scripts/verify_config.py` from the skill repo.
+vault, then run `python scripts/verify_config.py` from the skill's skills/promotion-assistant folder.
 Files MUST be UTF-8 without BOM.
 """
 

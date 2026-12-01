@@ -204,7 +204,7 @@
       "purpose": "Provider resource bindings: cv:// references into the external credential vault plus literal non-secret values.",
       "schema": "skills/promotion-assistant/reference/config.md: Credentials, allowed keys and KEY=VALUE syntax.",
       "producer": "Reviewed operator configuration; never a credential value.",
-      "consumer_or_final_deliverable": "scripts/config.py Config.runtime_env, read by the selected channel adapter at dispatch.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/config.py Config.runtime_env, read by the selected channel adapter at dispatch.",
       "rebuild_or_restore": "Restore the reviewed private version; the referenced values come back with the credential vault.",
       "retention_rule": {
         "class": "core",

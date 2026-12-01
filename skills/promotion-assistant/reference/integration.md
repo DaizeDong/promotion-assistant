@@ -42,7 +42,8 @@ receipt must prove the matching request digest and sender. This repository does 
 a separately installed helper supports the contract. Automated dispatch still requires both live
 gates and fresh compliance review.
 
-## Long-Run Shape
-Queue-over-bare-cron (Postiz-style): a repeatable job runs the daily calendar refresh + health
-sweep; delayed jobs fire scheduled posts with jitter. Token failure does NOT retry, it alerts and
-waits for re-authorization. A dead-man-switch heartbeat catches a missed daily sweep.
+## Recurring Runs
+The skill has no daemon or scheduled task of its own. Cadence comes from the schedule-reminder
+items that `plan` registers; each due item is worked with a bounded `run --once` or `run --cycles N`.
+A token failure does not retry: page the operator through `alert.py` and wait for
+re-authorization.

@@ -2,49 +2,31 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-01
 
-### Removed
-- The email provider's built-in helper default under the home directory: the helper is only what `PROMO_SEND_GMAIL` names in the selected `runtime.env`, and an unset one is a setup failure.
-- The `guards` and `style` submodules and the pii-guard, dash-guard, doc-contract, load-budget and fleet-sync workflows. The `.githooks/` shims run the privacy checks and the dash check (on added lines) from the local fleet-guards and fleet-style checkouts named by `git config fleet.guards` and `fleet.style`, and block while either is unset. `config.py` resolves the companion through the installed `fleet_guards.runtime.companion_resolver`, and a clone no longer needs `--recurse-submodules`.
-- The test suite (`tests/`, `selftest.py`, fixtures and `tools/make_fixtures.py`); features are confirmed working and keep no tests.
-- Runtime PRIVATE proof: `private_storage` no longer calls the Guards `prove_private_companion`,
-  `read_private_companion_git` or `storage_contract.authorize_artifact_write`, and no runtime path
-  starts Git. Destinations are checked by path only (separate Git worktree outside the source tree,
-  no `.git` traversal or hardlinks); `doctor` reports the companion root instead of publication
-  identities. Commit-time gates are unchanged.
-- The `private_storage.authorize` forwarder and the repeat path checks left by the proof: the
-  post-fsync and pre-unlock rechecks, and the second check of paths that `Config.data_path` already
-  checked (run records and locks, `metrics_dir`, `compliance_dir`). Each destination is checked once.
-
-### Credentials
-- `secrets/*.env` credential files are now documented and declared (`storage.contract.json`,
-  persistence `transient`) as gitignored projections generated from an external credential store,
-  never versioned in any repository. The companion-only `!secrets/*.env` re-include step is removed;
-  keep the initializer's exclusions. Docs state that dispatch adapters read only `secrets/runtime.env`.
-
-### Storage review threshold
-- Set a 64 MiB companion working-data review threshold. Required observations and
-  recovery state stay protected when the threshold is exceeded.
-
-### Fixed
-- Align the engine package version with the existing 0.1.3 plugin and documentation declarations.
-- Bind provider resources to selected-root runtime.env, replace the unsupported companion apply bridge with local doctor validation, and reject incomplete schemas before READY.
-- Authorize source-owned runtime writes and declare scheduling receipts, locks and staging with dependency-based recovery rules.
-- Declare retained legacy consent and policy inputs without treating them as
-  active sending permission; distinguish them from superseded documentation.
+Changes since `68adcd9`; earlier history is in git.
 
 ### Added
-- Owned-account Mastodon and Bluesky adapters with identity checks and matching provider receipts; registered manual surfaces retain preparation workflows.
-- Durable reviewed runs with per-destination payloads, delivery state and resume behavior.
+- Owned-account Mastodon and Bluesky adapters. Each checks the authenticated identity against the reviewed run before posting and needs a matching provider receipt to count as sent.
+- Durable reviewed runs: `run --run-id ID` freezes every destination's payload, `--resume` replays that frozen set, and uncertain provider replies are never resent without proof that nothing was applied.
+- Email dispatch through a helper implementing the `reviewed-email-v1` request and receipt contract.
+- A human-in-the-loop `participate` copilot for communities that shadowban newcomers (discover, draft, status, record), with no egress path.
+- `--channel` scoping for `run` and `prep`.
 
 ### Changed
-- Declare the selected companion apply and credential-capture helpers, and mark the superseded MCP verifier as an exact retirement candidate.
-- Email requires the complete `reviewed-email-v1` helper request and receipt contract; a legacy helper or message ID alone is insufficient.
-- Verify a separate PRIVATE companion with committed history through the pinned Guards API and its current visibility receipt.
-- Credit linked observations using durable identities and receipts, preserving prior learning when migrating legacy state.
-- Consolidate setup, scheduling recovery and current capability documentation; explain the private-configuration, reviewed-dispatch and feedback tradeoffs.
-- Align current credential guidance with the source storage contract and document the companion-only adjustment still required by the initializer.
+- The companion is selected by `--config`, `PROMOTION_ASSISTANT_CONFIG` or the sibling `promotion-assistant-config/` through the `fleet_guards` runtime resolver, which must be installed. There is no home-directory fallback.
+- Provider credentials come from the selected companion's `runtime.env`, where credential values are `cv://` references resolved from the credential vault at dispatch. `apply` validates them locally and runs no companion code.
+- Runtime writes are checked by path only: the companion must be a separate Git worktree outside the source tree, with no `.git` traversal or hardlinks.
+- Events and dry-run previews are written to one lane per machine (`CLAUDE_MACHINE_ID`) and merged on read.
+- Throttle admission reserves capacity per frozen payload in shared state; `day_cap` is a hard ceiling including retries.
+- Observation credit is recorded with the bandit posterior, so a resume never credits the same observation twice.
+- Operating documentation now lives in `SKILL.md` and `reference/` (`config.md`, `runs.md`); the root CONFIG, DATA, PHILOSOPHY, CONTRIBUTING, ROADMAP and README_CN files are gone.
+
+### Removed
+- The built-in email helper default under the home directory; an unset `PROMO_SEND_GMAIL` is a setup failure.
+- Never-wired library modules (contextual bandit, off-policy evaluation, deliverability, segmentation, sequential testing, delayed reward, fingerprinting).
+- The root `scripts/` delegators; use `skills/promotion-assistant/scripts/init_config.py` and `verify_config.py`.
+- The test suite and acceptance gate.
 
 ## [0.1.3] - 2026-07-18
 ### Added

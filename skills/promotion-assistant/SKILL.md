@@ -11,17 +11,8 @@ Live promotional dispatch requires product live mode and per-channel authorizati
 
 ## Why It Is Built This Way
 
-- **Stable methods, private policy.** The funnel, selection rule and compliance gate are reusable;
-  caps, audiences, copy and thresholds change per product. Provider resources bind to the selected
-  companion on every dispatch, so switching products never inherits another product's credentials.
-- **Outreach is irreversible.** Simulation is the default, compliance is checked on every dispatch,
-  and an uncertain provider reply is reconciled, never blindly retried. Simulated events exercise
-  the pipeline; they prove neither delivery nor conversion.
-- **Reuse, don't copy, neighboring engines.** Scheduling, alerts and email belong to their own
-  tools, called through their supported interfaces, so no second copy of their state exists.
-- **Learning is bookkeeping.** The bandit is only as good as event identity and attribution:
-  durable run and observation receipts let retries reuse a decision without crediting the same
-  observation twice.
+The reasons behind the hard rules below, and the alternatives they reject, are in
+[PHILOSOPHY.md](../../PHILOSOPHY.md). Read it before changing a rule, and change both together.
 
 ## When to Use and When to Stop
 
@@ -36,7 +27,7 @@ Live promotional dispatch requires product live mode and per-channel authorizati
 
 | layer | job | shard |
 |---|---|---|
-| L0 config/creds | locate per-product config and PRIVATE credentials (`PROMOTION_ASSISTANT_CONFIG`); setup, switching, companion storage | `reference/config.md` |
+| L0 config/creds | locate per-product config and PRIVATE credentials (`PROMOTION_ASSISTANT_CONFIG`); setup, switching; companion storage and retention | `../../CONFIG.md`, `../../DATA.md` |
 | L1 orchestration | plan→`schedule-reminder`; run `--once` or `--cycles N`; alerts→Discord relay | `reference/integration.md` |
 | L2 channels | one provider/platform (`publish/engage/dm/read_metrics`) | `reference/channels.md` |
 | L3 compliance/throttle | fail-closed gate + token-bucket+AIMD + warmup + the dry-run exit | `reference/compliance.md` |
@@ -111,7 +102,7 @@ The source thread and final `give` or `ask` type are required for every particip
 4. **Private storage.** Real copy, audiences, consent and runtime DATA are versioned in the
    PRIVATE companion. Credential values stay in the external credential vault and are never
    versioned anywhere; the companion's `runtime.env` names them by `cv://` reference; see
-   [config.md](reference/config.md#credentials). No real values belong in this public skill tree.
+   [CONFIG.md](../../CONFIG.md#credentials). No real values belong in this public skill tree.
 5. **Don't reimplement the base.** Scheduling → `schedule-reminder` CLI only (never its .db/SQL);
    alerts → the configured Discord relay; email → the configured `reviewed-email-v1` helper.
 6. **Failure = explicit gap.** A channel with no compliant automated transport is registered as a
@@ -122,4 +113,4 @@ The source thread and final `give` or `ask` type are required for every particip
 
 ## Progressive Loading
 
-This `SKILL.md` is the only always-loaded file. Read `reference/<shard>.md` on demand, one at a time.
+This `SKILL.md` is the only always-loaded file. Read the shard a layer names on demand, one at a time.

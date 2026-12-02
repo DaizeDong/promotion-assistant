@@ -19,7 +19,7 @@ references live in a separate PRIVATE companion repository that you create.
 It is not a scheduler (it calls `schedule-reminder`), not a market-research tool (use
 `market-intel`), and not a way around platform rules: it never automates selfbots, stranger DMs or
 classifier evasion, and a human publishes every manual-prep and participation post. Why it is
-built this way is in [SKILL.md](skills/promotion-assistant/SKILL.md#why-it-is-built-this-way).
+built this way is in [PHILOSOPHY.md](PHILOSOPHY.md).
 
 ## Install
 
@@ -40,8 +40,8 @@ export PROMOTION_ASSISTANT_CONFIG=<companion dir>
 python skills/promotion-assistant/scripts/verify_config.py
 ```
 
-Discovery, fields, credentials and switching between products are in
-[reference/config.md](skills/promotion-assistant/reference/config.md). Then ask Claude to promote
+Discovery, fields, credentials and switching between products are in [CONFIG.md](CONFIG.md);
+what the companion stores and keeps is in [DATA.md](DATA.md). Then ask Claude to promote
 your product, or run the CLI listed in [SKILL.md](skills/promotion-assistant/SKILL.md#cli).
 
 ## Limits
@@ -56,6 +56,13 @@ your product, or run the CLI listed in [SKILL.md](skills/promotion-assistant/SKI
   X is not automated.
 - Throttling limits activity risk; it does not establish platform approval or a measured reduction
   in bans. Platform terms still apply.
+
+## Documentation
+
+- [PHILOSOPHY.md](PHILOSOPHY.md)
+- [CONFIG.md](CONFIG.md)
+- [DATA.md](DATA.md)
+- [ROADMAP.md](ROADMAP.md)
 
 ## Acknowledgements and Citation
 

@@ -80,7 +80,7 @@ is no inter-post timing jitter tuned to survive detection.
 ## Setup
 
 Register a Reddit "script" app at reddit.com/prefs/apps; store credentials in your external
-credential store and generate the gitignored `secrets/reddit.env` from it under [config.md](config.md#credentials): `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USERNAME`,
+credential store and generate the gitignored `secrets/reddit.env` from it under [CONFIG.md](../../../CONFIG.md#credentials): `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USERNAME`,
 `REDDIT_PASSWORD`, `REDDIT_USER_AGENT`. Without it, `discover` degrades to emitting search queries
 you run through your own tooling. The copilot never stores or echoes secrets.
 

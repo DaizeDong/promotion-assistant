@@ -1,10 +1,9 @@
-# L0, Configuration and the Private Companion
+# promotion-assistant Configuration
 
 The skill is product-agnostic. Copy, audiences, channel policy, runtime records and credential
 references live in a separate, versioned PRIVATE companion repository. Required fields, the
-initializer and the doctor are declared in [config.contract.json](../../../config.contract.json);
-companion artifacts and their retention are declared in
-[storage.contract.json](../../../storage.contract.json).
+initializer and the doctor are declared in [config.contract.json](config.contract.json); what the
+companion stores and how long it is kept is in [DATA.md](DATA.md).
 
 ## Discovery
 
@@ -61,12 +60,12 @@ loader falls back to a `.json` sibling, so the engine has no hard third-party de
 each row with `slug` (required), `platform`, `transport`, `account_handle`, `warmup_state` and an
 optional `live_authorize_token` (when set, the live second factor becomes a constant-time equality
 check). Owned broadcasts (Mastodon, Bluesky) also declare `audience_mode: "owned_broadcast"` and an
-account-specific `destination`; accepted formats are in [runs.md](runs.md#owned-account-identity).
+account-specific `destination`; accepted formats are in [runs.md](skills/promotion-assistant/reference/runs.md#owned-account-identity).
 Email channels declare `email_helper_contract: "reviewed-email-v1"` once the helper implements
-[that contract](email-helper-contract.md).
+[that contract](skills/promotion-assistant/reference/email-helper-contract.md).
 
 **`channels/<slug>/policy.json`**: `day`/`hour`/`week` caps, `min`/`max` gap, `warmup_curve`,
-`backoff` (AIMD). Loaded at runtime; quota semantics are in [compliance.md](compliance.md).
+`backoff` (AIMD). Loaded at runtime; quota semantics are in [compliance.md](skills/promotion-assistant/reference/compliance.md).
 
 ## First-Time Setup
 
@@ -120,22 +119,4 @@ A relative email-helper path is rooted in the selected companion. Missing bindin
 `not_ready` for automated channels; manual-prep channels need only a valid product, registry and
 channel registration. `PROMO_LIVE_AUTHORIZED_*` is deliberately never loaded from this file. The
 optional participation reader also reads the gitignored `secrets/reddit.env`
-([participation.md](participation.md)); no other `secrets/*.env` file is read.
-
-## Companion Storage
-
-Keep current product, registry, policies, campaign arms and audiences. Addressed dispatch needs
-recipient and country fields in `audiences.segments[arm.segment]`; never invent recipient lists or
-enable the live gate while migrating a companion.
-
-Consent and suppression govern every dispatch and resume, so preserve withdrawals and exclusions
-while contact or compliance obligations remain. Keep `metrics/runs/<id>.json` while a run is
-unresolved or referenced by delayed observations, idempotency checks or delivery evidence.
-`metrics/events.jsonl.d/`, `bandit-state.json` and `throttle-state.json` are the current
-observation, learning and admission state: never reset them to save space. Each machine appends
-only to its own lane `events.jsonl.d/<machine-id>.jsonl` (id from `CLAUDE_MACHINE_ID`) and readers
-merge every lane; dry-run previews use `dry-run.jsonl.d/` the same way and are rebuildable once their
-review ends. Lock files stay. Before removing anything, prove its writer has stopped and resolve
-uncertain delivery outcomes; local removal does not erase Git history. The legacy
-`compliance/policy.json` and `compliance/consent-ledger.template.jsonl` are kept as review inputs;
-they do not enable dispatch.
+([participation.md](skills/promotion-assistant/reference/participation.md)); no other `secrets/*.env` file is read.

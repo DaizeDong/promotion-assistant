@@ -2,6 +2,29 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [0.3.0] - 2026-12-02
+
+### Changed
+- Configuration is defined in advance by `config.schema.json` (schema 1): documents `product`,
+  `providers`, `channels` (one file per channel, registration plus `throttle` policy), `audiences`
+  and `campaigns` under `config/` in the companion, the optional `brief` asset, and declared secrets
+  bound in `runtime.env`. CONFIG.md is generated from the schema; the hand-written field tables are gone.
+- The generated loader `skill_config.py` validates the companion, fills defaults and freezes the
+  view; `config_cli.py` (`where`, `init`, `set`, `unset`, `show`, `doctor`, `migrate`) replaces
+  `init_config.py`. The engine CLI accepts `--config-dir` as an alias of `--config`.
+- Non-secret provider values (email helper path, Discord embeds, Mastodon instance, Bluesky handle)
+  move from `runtime.env` to `providers`; `runtime.env` keeps only credential references.
+- Product `product` is renamed `display_name`; the participation query inputs move under
+  `product /participation`. A channel policy no longer overrides `banned_claims` or `physical_address`.
+- `live_authorize_token` is a reference (`env:` or `artifact:`) instead of a literal value.
+- YAML copy and audience files are no longer read; use JSON.
+- `profile.json` is renamed `.skill-profile.json`, and `config.contract.json` is removed.
+
+### Migration
+- `config_cli.py migrate` converts a legacy companion (dry run first, then `--apply
+  --previous-release <installed release>`). Keys no code reads move unchanged to `config/brief.json`;
+  unknown warmup stages become `browse`, which is how they were already treated.
+
 ## [0.2.1] - 2026-12-02
 
 ### Added

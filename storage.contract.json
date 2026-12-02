@@ -6,11 +6,11 @@
     {
       "artifact_id": "readme",
       "path_pattern": "README.md",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "CONFIG.md and the source initializer.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "What the companion holds and how to handle it: badges, the declared configuration, the DATA layout and hand-written runbook pointers.",
+      "schema": "Generated blocks from config.schema.json and this storage contract; prose outside the markers is hand-written.",
+      "producer": "skill-smith companion_readme.py run from the main repository, plus the owner for prose outside the markers.",
+      "consumer_or_final_deliverable": "The owner restoring or reviewing the companion.",
+      "rebuild_or_restore": "Regenerate with companion_readme.py.",
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
@@ -19,11 +19,11 @@
     {
       "artifact_id": "exclusions",
       "path_pattern": ".gitignore",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "CONFIG.md and the source initializer.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "Ignore rules that keep credential values, local credential files and caches out of git while runtime.env stays tracked.",
+      "schema": "Gitignore patterns: secrets/* except README and templates, *.env except runtime.env, key and credential files, caches.",
+      "producer": "The owner; skills/promotion-assistant/scripts/config_cli.py init writes a baseline when none exists.",
+      "consumer_or_final_deliverable": "git in the companion.",
+      "rebuild_or_restore": "Restore from the companion history or rewrite the baseline with init.",
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
@@ -268,11 +268,11 @@
     {
       "artifact_id": "generated_reference_0",
       "path_pattern": "*/.gitkeep",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "CONFIG.md and the source initializer.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "Empty markers that keep DATA folders present before their first write.",
+      "schema": "Empty file.",
+      "producer": "The owner or skills/promotion-assistant/scripts/config_cli.py init.",
+      "consumer_or_final_deliverable": "git, so the folder exists on a fresh clone.",
+      "rebuild_or_restore": "Recreate as an empty file.",
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
@@ -281,11 +281,11 @@
     {
       "artifact_id": "generated_reference_1",
       "path_pattern": "secrets/README.md",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "CONFIG.md and the source initializer.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "Names of the local credential files and how the vault supplies credential values; never a value.",
+      "schema": "Markdown.",
+      "producer": "The owner.",
+      "consumer_or_final_deliverable": "The owner restoring credentials.",
+      "rebuild_or_restore": "Rewrite from CONFIG.md Secrets.",
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
@@ -294,24 +294,11 @@
     {
       "artifact_id": "generated_reference_2",
       "path_pattern": "secrets/*.env.template",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "CONFIG.md and the source initializer.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_3",
-      "path_pattern": "scripts/apply.README.md",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "CONFIG.md and the source initializer.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "Templates of local credential files with key names and placeholder values only.",
+      "schema": "KEY=VALUE lines with placeholders.",
+      "producer": "The owner.",
+      "consumer_or_final_deliverable": "The owner creating secrets/reddit.env.",
+      "rebuild_or_restore": "Rewrite from CONFIG.md Secrets.",
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
@@ -320,11 +307,11 @@
     {
       "artifact_id": "generated_reference_4",
       "path_pattern": "runbooks/*.md",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "CONFIG.md and the source initializer.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "Procedures for restoring a machine, authorizing live sending and recovering from a ban.",
+      "schema": "Markdown.",
+      "producer": "The owner.",
+      "consumer_or_final_deliverable": "The owner during restore, go-live and incident recovery.",
+      "rebuild_or_restore": "Restore from the companion history.",
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."

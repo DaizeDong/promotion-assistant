@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [0.2.1] - 2026-12-02
+
+### Added
+- PHILOSOPHY.md states what the skill optimizes for, what it will not trade away and each principle with the alternative it rejects; SKILL.md links to it beside the hard rules.
+- ROADMAP.md lists open public work: live acceptance of the Mastodon and Bluesky adapters.
+
+### Changed
+- Configuration instructions (discovery, fields, setup, switching, credentials) are in CONFIG.md at the repository root, and companion storage, retention and recovery are in DATA.md; the skill loads them for its configuration layer instead of `reference/config.md`.
+
 ## [0.2.0] - 2026-12-01
 
 Changes since `68adcd9`; earlier history is in git.

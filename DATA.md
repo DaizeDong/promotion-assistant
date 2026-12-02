@@ -19,10 +19,10 @@ id comes from `CLAUDE_MACHINE_ID`), and readers merge every lane. Dry-run previe
 
 ## What to Keep
 
-- **Configuration.** Keep the current product, registry, channel policies, campaign arms and
-  audiences. Addressed dispatch needs recipient and country fields in
-  `audiences.segments[arm.segment]`; never invent recipient lists or enable the live gate while
-  migrating a companion.
+- **Configuration.** Keep `config/` and the stamp `.skill-config.json`: the product, channels,
+  campaigns, audiences and the drafting brief ([CONFIG.md](CONFIG.md)). Addressed dispatch needs
+  recipient rows in `audiences /segments/<arm segment>`; never invent recipient lists or enable the
+  live gate while migrating a companion.
 - **Consent and suppression.** They govern every dispatch and resume, so keep withdrawals and
   exclusions while contact or compliance obligations remain.
 - **Runs.** Keep `metrics/runs/<id>.json` while a run is unresolved or referenced by delayed
@@ -48,6 +48,6 @@ Retention ends by dependency and purpose, not by age, and local removal does not
 ## Credentials and Recovery
 
 Credential values are not companion data: they live only in the external credential vault, and the
-companion's versioned `runtime.env` names them by `cv://` reference ([CONFIG.md](CONFIG.md#credentials)).
+companion's versioned `runtime.env` names them by `cv://` reference ([CONFIG.md](CONFIG.md#secrets)).
 To restore a machine, restore the companion and the vault, select the companion and rerun
-`verify_config.py`.
+`config_cli.py doctor` and `cli.py doctor`.

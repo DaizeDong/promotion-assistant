@@ -30,25 +30,64 @@
       }
     },
     {
-      "artifact_id": "product",
-      "path_pattern": "product.json",
-      "purpose": "Product identity, content constraints and global send gate.",
-      "schema": "CONFIG.md product schema_version 1; skills/promotion-assistant/scripts/config.py.",
-      "producer": "Companion maintainer or skills/promotion-assistant/scripts/init_config.py.",
-      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/config.py, compliance checks and frozen run scope.",
-      "rebuild_or_restore": "Restore the approved private configuration.",
+      "artifact_id": "config-stamp",
+      "path_pattern": ".skill-config.json",
+      "purpose": "Which skill and schema version the companion follows, and the release that wrote it.",
+      "schema": "JSON object: skill, integer schema_version, release (vX.Y.Z).",
+      "producer": "skills/promotion-assistant/scripts/config_cli.py init and migrate --apply.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/skill_config.py through scripts/config.py stamp check and the companion README badge.",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history; config_cli.py migrate rewrites it after a reviewed plan.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the companion holds configuration."
+      }
+    },
+    {
+      "artifact_id": "companion-marker",
+      "path_pattern": ".companion",
+      "purpose": "Optional resolver identity line naming the skill.",
+      "schema": "One line: promotion-assistant.",
+      "producer": "skills/promotion-assistant/scripts/config_cli.py init.",
+      "consumer_or_final_deliverable": "fleet_guards.runtime companion resolver.",
+      "rebuild_or_restore": "Rewrite the one line.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while marker discovery is used."
+      }
+    },
+    {
+      "artifact_id": "config-product",
+      "path_pattern": "config/product.json",
+      "purpose": "Product identity, drafting inputs, CAN-SPAM facts and the global send gate: overrides only.",
+      "schema": "config.schema.json#/$defs/product",
+      "producer": "The owner, by editing the file or through skills/promotion-assistant/scripts/config_cli.py set, unset, init and migrate.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/skill_config.py through scripts/config.py for content, compliance, dispatch and frozen run scope.",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history.",
       "retention_rule": {
         "class": "core",
         "rule": "Keep the current product definition while campaigns, compliance or recovery depend on it."
       }
     },
     {
-      "artifact_id": "registry",
-      "path_pattern": "registry.json",
-      "purpose": "Registered channel identities and per-channel authorization references.",
-      "schema": "CONFIG.md registry schema_version 1; skills/promotion-assistant/scripts/config.py.",
-      "producer": "Companion maintainer or skills/promotion-assistant/scripts/init_config.py.",
-      "consumer_or_final_deliverable": "Channel selection, capability doctor and frozen run scope.",
+      "artifact_id": "config-providers",
+      "path_pattern": "config/providers.json",
+      "purpose": "Non-secret provider settings: email helper path, Discord embeds, Mastodon instance, Bluesky handle.",
+      "schema": "config.schema.json#/$defs/providers",
+      "producer": "The owner, by editing the file or through skills/promotion-assistant/scripts/config_cli.py set, unset, init and migrate.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/skill_config.py through scripts/config.py for the capability doctor and the channel adapters at dispatch.",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while any channel uses a provider."
+      }
+    },
+    {
+      "artifact_id": "config-channels",
+      "path_pattern": "config/channels/*.json",
+      "purpose": "One registered channel per file, named by its slug: identity, audience mode and throttle policy.",
+      "schema": "config.schema.json#/$defs/channel",
+      "producer": "The owner, by editing the file or through skills/promotion-assistant/scripts/config_cli.py set, unset, init and migrate.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/skill_config.py through scripts/config.py for channel selection, throttle admission, the doctor and frozen run scope.",
       "rebuild_or_restore": "Restore reviewed channel identities; revalidate credentials independently.",
       "retention_rule": {
         "class": "core",
@@ -56,43 +95,58 @@
       }
     },
     {
-      "artifact_id": "channel_policy",
-      "path_pattern": "channels/*/policy.json",
-      "purpose": "Per-channel pacing and throttle rules.",
-      "schema": "CONFIG.md; skills/promotion-assistant/scripts/throttle.py.",
-      "producer": "Companion maintainer.",
-      "consumer_or_final_deliverable": "Admission, cooldown and warmup calculations.",
-      "rebuild_or_restore": "Restore the approved rules without resetting live throttle state.",
-      "retention_rule": {
-        "class": "core",
-        "rule": "Keep policies for active channels and unresolved runs."
-      }
-    },
-    {
-      "artifact_id": "audiences",
-      "path_pattern": "audiences.json",
-      "purpose": "Private audience definitions and addressed recipient segments.",
-      "schema": "CONFIG.md; skills/promotion-assistant/scripts/config.py: audiences; skills/promotion-assistant/scripts/runs.py: expand.",
-      "producer": "Companion maintainer.",
-      "consumer_or_final_deliverable": "Campaign planning; addressed dispatch requires segments containing recipient and recipient_country.",
+      "artifact_id": "config-audiences",
+      "path_pattern": "config/audiences.json",
+      "purpose": "Addressed recipient segments.",
+      "schema": "config.schema.json#/$defs/audiences",
+      "producer": "The owner, by editing the file or through skills/promotion-assistant/scripts/config_cli.py set, unset, init and migrate.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/skill_config.py through scripts/config.py for skills/promotion-assistant/scripts/runs.py expand.",
       "rebuild_or_restore": "Restore private definitions; never invent recipient rows during migration.",
       "retention_rule": {
         "class": "core",
-        "rule": "Keep definitions used by current campaigns. Remove obsolete segments only after outstanding frozen runs and consent obligations are accounted for."
+        "rule": "Keep segments used by current campaigns; remove obsolete ones only after outstanding frozen runs and consent obligations are accounted for."
       }
     },
     {
-      "artifact_id": "campaigns",
-      "path_pattern": "copy/*.json",
-      "purpose": "Approved campaign arms and content.",
-      "schema": "skills/promotion-assistant/scripts/config.py: copy; CONFIG.md campaign arm contract.",
-      "producer": "Companion maintainer and approved content workflow.",
-      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/runs.py and campaign planning.",
+      "artifact_id": "config-campaigns",
+      "path_pattern": "config/copy/*.json",
+      "purpose": "One campaign per file, named by the campaign: its arms.",
+      "schema": "config.schema.json#/$defs/campaign",
+      "producer": "The owner, by editing the file or through skills/promotion-assistant/scripts/config_cli.py set, unset, init and migrate.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/skill_config.py through scripts/config.py for planning, preparation, runs and the bandit.",
       "rebuild_or_restore": "Restore the selected private campaign version.",
       "retention_rule": {
         "class": "core",
-        "rule": "Keep selected campaigns and arms referenced by retained runs or observations; retire unused drafts after review."
+        "rule": "Keep campaigns and arms referenced by retained runs or observations; retire unused drafts after review."
       }
+    },
+    {
+      "artifact_id": "config-brief",
+      "path_pattern": "config/brief.json",
+      "purpose": "Owner drafting notes: positioning, personas and per-channel notes that no code reads.",
+      "schema": "Free JSON text; migration 0001 writes the legacy keys no code reads under product, audiences, channels, campaigns and registry.",
+      "producer": "The owner, by editing the file or through skills/promotion-assistant/scripts/config_cli.py set, unset, init and migrate.",
+      "consumer_or_final_deliverable": "Claude, before writing copy (SKILL.md).",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while it helps drafting; edit or delete freely."
+      }
+    },
+    {
+      "artifact_id": "reddit-credentials",
+      "path_pattern": "secrets/reddit.env",
+      "purpose": "Optional local credential file for the read-only participation reader.",
+      "schema": "KEY=VALUE lines: REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USERNAME, REDDIT_PASSWORD, REDDIT_USER_AGENT.",
+      "producer": "Provider reauthorization into a gitignored file; never versioned.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/skill_config.py through scripts/config.py secrets reddit_* for participate discover.",
+      "rebuild_or_restore": "Reauthorize with the provider.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "Keep while the participation reader is configured."
+      },
+      "persistence": "transient",
+      "transient_reason": "A local provider credential; it is never committed, and reauthorization replaces it."
     },
     {
       "artifact_id": "consent",
@@ -201,30 +255,15 @@
     {
       "artifact_id": "runtime_bindings",
       "path_pattern": "runtime.env",
-      "purpose": "Provider resource bindings: cv:// references into the external credential vault plus literal non-secret values.",
-      "schema": "CONFIG.md: Credentials, allowed keys and KEY=VALUE syntax.",
+      "purpose": "Credential bindings: one KEY=VALUE line per declared secret, each a cv:// reference into the external credential vault.",
+      "schema": "config.schema.json x-config secrets with artifact:runtime_bindings sources; keys PROMO_DISCORD_BOT_TOKEN, PROMO_DISCORD_ANNOUNCE_CHANNEL_ID, PROMO_MASTODON_TOKEN, PROMO_BLUESKY_APP_PASSWORD.",
       "producer": "Reviewed operator configuration; never a credential value.",
-      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/config.py Config.runtime_env, read by the selected channel adapter at dispatch.",
+      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/config.py provider_env, through cfg.secret, at dispatch and in the doctor.",
       "rebuild_or_restore": "Restore the reviewed private version; the referenced values come back with the credential vault.",
       "retention_rule": {
         "class": "core",
         "rule": "Keep while any channel binds a resource."
       }
-    },
-    {
-      "artifact_id": "credentials",
-      "path_pattern": "secrets/*.env",
-      "purpose": "Optional local credential file for the participation reader (secrets/reddit.env); no other adapter reads secrets/.",
-      "schema": "CONFIG.md: Credentials.",
-      "producer": "Provider reauthorization into a gitignored file; never versioned.",
-      "consumer_or_final_deliverable": "The optional participation reader reads secrets/reddit.env only.",
-      "rebuild_or_restore": "Reauthorize with the provider.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep while the participation reader is configured; remove once it no longer needs the file."
-      },
-      "persistence": "transient",
-      "transient_reason": "A local provider credential; it is never committed, and reauthorization replaces it."
     },
     {
       "artifact_id": "generated_reference_0",
@@ -289,32 +328,6 @@
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "audiences_yaml",
-      "path_pattern": "audiences.yaml",
-      "purpose": "Private audience definitions and addressed recipient segments.",
-      "schema": "CONFIG.md; skills/promotion-assistant/scripts/config.py: audiences; skills/promotion-assistant/scripts/runs.py: expand.",
-      "producer": "Companion maintainer.",
-      "consumer_or_final_deliverable": "Campaign planning; addressed dispatch requires segments containing recipient and recipient_country.",
-      "rebuild_or_restore": "Restore private definitions; never invent recipient rows during migration.",
-      "retention_rule": {
-        "class": "core",
-        "rule": "Keep definitions used by current campaigns. Remove obsolete segments only after outstanding frozen runs and consent obligations are accounted for."
-      }
-    },
-    {
-      "artifact_id": "campaigns_yaml",
-      "path_pattern": "copy/*.yaml",
-      "purpose": "Approved campaign arms and content.",
-      "schema": "skills/promotion-assistant/scripts/config.py: copy; CONFIG.md campaign arm contract.",
-      "producer": "Companion maintainer and approved content workflow.",
-      "consumer_or_final_deliverable": "skills/promotion-assistant/scripts/runs.py and campaign planning.",
-      "rebuild_or_restore": "Restore the selected private campaign version.",
-      "retention_rule": {
-        "class": "core",
-        "rule": "Keep selected campaigns and arms referenced by retained runs or observations; retire unused drafts after review."
       }
     },
     {

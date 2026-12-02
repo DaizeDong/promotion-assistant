@@ -4,9 +4,13 @@ A Claude Code skill that plans product promotion across email, posts, forum repl
 reviews every destination before dispatch, and learns from funnel feedback with a discounted
 Thompson-Sampling bandit. Dispatch defaults to dry-run.
 
-[![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-orange?style=flat)](https://docs.anthropic.com/en/docs/claude-code)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v0.2.1](https://img.shields.io/badge/Version-v0.2.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 ## What It Is (and Isn't)
 
@@ -27,21 +31,22 @@ built this way is in [PHILOSOPHY.md](PHILOSOPHY.md).
 /plugin install github:DaizeDong/promotion-assistant
 ```
 
-Or clone it into `~/.claude/plugins/promotion-assistant`. It needs Python 3.11+, Git and the
-`fleet_guards` runtime package, which resolves the companion; YAML configuration also needs PyYAML. Planning needs a compatible
-`schedule-reminder` install
+Or clone it into `~/.claude/plugins/promotion-assistant`. It needs Python 3.11+, Git,
+`jsonschema>=4.17` and the `fleet_guards` runtime package, which resolves the companion. Planning
+needs a compatible `schedule-reminder` install
 ([integration](skills/promotion-assistant/reference/integration.md)).
 
-Create the PRIVATE companion and check it:
+Create an empty PRIVATE repository, clone it, then initialize and check it:
 
 ```bash
-python skills/promotion-assistant/scripts/init_config.py --out <companion dir>
-export PROMOTION_ASSISTANT_CONFIG=<companion dir>
-python skills/promotion-assistant/scripts/verify_config.py
+python skills/promotion-assistant/scripts/config_cli.py init --config-dir <private clone>
+python skills/promotion-assistant/scripts/config_cli.py set product /name <your product> --config-dir <private clone>
+python skills/promotion-assistant/scripts/config_cli.py doctor --config-dir <private clone>
 ```
 
-Discovery, fields, credentials and switching between products are in [CONFIG.md](CONFIG.md);
-what the companion stores and keeps is in [DATA.md](DATA.md). Then ask Claude to promote
+Every setting, its default and the credentials it references are in [CONFIG.md](CONFIG.md),
+generated from [config.schema.json](config.schema.json); what the companion stores and keeps is in
+[DATA.md](DATA.md). Then ask Claude to promote
 your product, or run the CLI listed in [SKILL.md](skills/promotion-assistant/SKILL.md#cli).
 
 ## Limits

@@ -50,7 +50,7 @@ def _environment():
 
 # Local infra contracts (reused, not reimplemented). Paths are env-configurable for portability;
 # defaults are generic per-tool locations, never hardcoded personal install paths. The email helper
-# has no default: it is whatever PROMO_SEND_GMAIL names in the selected runtime.env.
+# has no default: it is the providers /email/helper path of the selected companion.
 DISCORD_RELAY = Path(os.path.expanduser(
     os.environ.get("PROMO_NOTIFIER_PY", "~/.local/notifier.py")))
 

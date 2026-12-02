@@ -1,238 +1,167 @@
 #!/usr/bin/env python3
-"""L0 config/credential locator (product-agnostic).
+"""L0 configuration view (product-agnostic) over the generated loader.
 
-Resolves the selected PRIVATE companion and loads product/channel configuration.
-Provider resources are read from its runtime.env without changing global process
-environment; a cv:// value is resolved through the credvault library at read time, so
-the file holds references, not credentials. Live authorization remains a separate
-process-local gate.
-
-An explicit path wins; otherwise the fleet-guards companion resolver selects the root
-($PROMOTION_ASSISTANT_CONFIG, then the proven sibling promotion-assistant-config).
+config.schema.json at the repository root defines every setting; skill_config.py (generated) finds
+the PRIVATE companion through fleet_guards.runtime, validates it, fills defaults and freezes it.
+This module adapts that view to the engine: product, channels with their throttle policy,
+audiences, campaigns, and the provider bindings a dispatch needs. Credentials are declared secrets
+read from the companion's runtime.env; a cv:// value is resolved through the credvault library at
+the moment of use, so the file holds references, not credentials. Live authorization remains a
+separate process-local gate. CONFIG.md describes every field.
 """
 from __future__ import annotations
 
-import json
 import os
-import re
+import secrets as _secrets
+import sys
 from pathlib import Path
+
+from . import skill_config as sc
 from .private_storage import check
 
-ROOT = Path(__file__).resolve().parents[3]
 SKILL = "promotion-assistant"
-
-try:  # optional; copy/audiences may be YAML if PyYAML present, else JSON sidecars
-    import yaml  # type: ignore
-    _HAS_YAML = True
-except Exception:
-    _HAS_YAML = False
+SECRET_ENV = {"discord_bot_token": "PROMO_DISCORD_BOT_TOKEN",
+              "discord_announce_channel": "PROMO_DISCORD_ANNOUNCE_CHANNEL_ID",
+              "mastodon_token": "PROMO_MASTODON_TOKEN",
+              "bluesky_app_password": "PROMO_BLUESKY_APP_PASSWORD"}
+REDDIT = {"reddit_client_id": "REDDIT_CLIENT_ID", "reddit_client_secret": "REDDIT_CLIENT_SECRET",
+          "reddit_username": "REDDIT_USERNAME", "reddit_password": "REDDIT_PASSWORD",
+          "reddit_user_agent": "REDDIT_USER_AGENT"}
 
 
 class ConfigError(Exception):
     pass
 
 
-def find_config_dir(explicit: str | None = None) -> Path:
-    """An explicit CLI path (never inside this repo), else the companion the canonical resolver selects."""
-    resolver = _resolver()
-    if explicit is not None:
-        if not isinstance(explicit, (str, os.PathLike)) or not str(explicit).strip() or not Path(explicit).expanduser().is_dir():
-            raise ConfigError('selected config directory is missing or invalid')
-        selected = Path(explicit).expanduser().resolve()
-        try:
-            resolver.assert_outside_own_repo(selected, SKILL)
-        except (OSError, ValueError, RuntimeError) as exc:
-            raise ConfigError(str(exc)) from exc
-        return selected
-    try:
-        found = resolver.resolve_companion_root(SKILL)
-    except (OSError, ValueError, RuntimeError) as exc:
-        raise ConfigError("cannot resolve the companion: %s" % exc) from exc
-    if found is not None:
-        return Path(found).resolve()
-    raise ConfigError(
-        "no product config found. Create a PRIVATE companion repository with an origin and clone it "
-        "beside this repository as promotion-assistant-config, or set PROMOTION_ASSISTANT_CONFIG to it "
-        "(see runbooks/new-machine.md)."
-    )
+def _plain(value):
+    """A thawed copy with every None-valued key dropped, so engine lookups with a fallback
+    (`.get(key, default)`) behave as they did when the key was simply absent."""
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    return value
 
 
-def _resolver():
-    try:
-        from fleet_guards.runtime import companion_resolver
-    except ImportError as exc:
-        raise ImportError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-    return companion_resolver(source_root=ROOT)
-
-
-def _resolve_ref(ref: str, number: int) -> str:
+def _resolve_ref(value: str, name: str) -> str:
     """One cv:// reference through the credvault library; failures never echo a value."""
     try:
         import credvault  # noqa: PLC0415
     except ImportError:
-        raise ValueError('line %d is a cv:// reference but the credvault package is not importable; '
-                         'install it with pip install -e <credvault>/python' % number) from None
+        raise ConfigError('secret %s is a cv:// reference but the credvault package is not importable; '
+                          'install it with pip install -e <credvault>/python' % name) from None
     try:
-        value = credvault.get(ref).reveal()
+        resolved = credvault.get(value).reveal()
     except Exception as exc:  # every vault failure becomes one value-free message
-        raise ValueError('line %d: cannot resolve its cv:// reference (%s)' % (number, type(exc).__name__)) from None
-    if not value:
-        raise ValueError('line %d: its cv:// reference resolved to an empty value' % number)
-    return value
-
-
-def _load_doc(path: Path):
-    """Load a JSON or YAML doc; prefers a .json sibling when YAML is unavailable."""
-    if path.suffix in (".yaml", ".yml"):
-        if _HAS_YAML and path.is_file():
-            return yaml.safe_load(path.read_text(encoding="utf-8"))
-        sib = path.with_suffix(".json")
-        if sib.is_file():
-            return json.loads(sib.read_text(encoding="utf-8"))
-        if path.is_file():
-            raise ConfigError("YAML config %s present but PyYAML not installed and no .json sibling" % path)
-        return None
-    if path.is_file():
-        return json.loads(path.read_text(encoding="utf-8"))
-    return None
+        raise ConfigError('secret %s: cannot resolve its cv:// reference (%s)' % (name, type(exc).__name__)) from None
+    if not resolved:
+        raise ConfigError('secret %s: its cv:// reference resolved to an empty value' % name)
+    return resolved
 
 
 class Config:
-    """In-memory view of one product's config repo."""
+    """The effective configuration of one companion, as the engine reads it."""
 
-    def __init__(self, root: Path):
+    def __init__(self, loaded):
         try:
-            self.root = check(root)
-            self.product = _load_doc(self.data_path('product.json'))
-            self.registry = _load_doc(self.data_path('registry.json'))
-            if self.registry is None:
-                self.registry = {"channels": []}
-            if not isinstance(self.product, dict) or not isinstance(self.registry, dict):
-                raise ValueError('product and registry must be objects')
-            channels = self.registry.get('channels', [])
-            if (not isinstance(channels, list) or any(not isinstance(row, dict)
-                    or not isinstance(row.get('slug'), str) or not row['slug'] for row in channels)
-                    or len({row['slug'] for row in channels}) != len(channels)):
-                raise ValueError('registry channels must have unique nonempty slugs')
-            if not isinstance(self.product.get('compliance', {}), dict):
-                raise ValueError('product compliance must be an object')
+            self.root = check(loaded.root)
         except (OSError, ValueError, TypeError, RuntimeError) as exc:
             raise ConfigError(str(exc)) from exc
-        if not self.product:
-            raise ConfigError("product.json missing/empty in %s" % root)
+        self._cfg = loaded
+        self.product = _plain(sc.thaw(loaded.get('product')))
+        self.providers = sc.thaw(loaded.get('providers'))
+        self._channels = {slug: _plain(sc.thaw(row)) for slug, row in loaded.collection('channels').items()}
+        self._campaigns = {name: _plain(sc.thaw(doc)) for name, doc in loaded.collection('campaigns').items()}
+        self._audiences = _plain(sc.thaw(loaded.get('audiences')))
+        throttle = loaded.skill.resolve(loaded.skill.resolve(loaded.skill.schema['$defs']['channel'])['properties']['throttle'])
+        self._default_throttle = {}
+        loaded.skill.fill(throttle, self._default_throttle)
 
     def settings_errors(self):
-        errors = []
-        for label, doc in (('product', self.product), ('registry', self.registry)):
-            if type(doc.get('schema_version')) is not int or doc['schema_version'] != 1:
-                errors.append(label + '.schema_version must equal 1')
-        name = self.product.get('name')
-        if not isinstance(name, str) or not name.strip() or name.strip().startswith('<'):
-            errors.append('product.name must be a configured nonempty name')
-        if self.send_mode not in {'dry_run', 'live'}:
-            errors.append('product.send_mode must be dry_run or live')
-        for channel in self.channels():
-            slug = channel.get('slug', '')
-            if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug):
-                errors.append('registry.channels.slug must be a safe lowercase slug')
-            if not isinstance(channel.get('platform'), str) or not channel['platform'].strip():
-                errors.append('registry.channels.platform is required')
-        return errors
+        """Schema and cross-field checks already passed in the loader; nothing is left to report."""
+        return []
+
+    def _secret(self, name):
+        """The first present source of a declared secret, or None. Never printed."""
+        for source in self._cfg.skill.x['secrets'][name]['sources']:
+            value = sc.read_secret_source(self._cfg.skill, self._cfg.root, source, os.environ)
+            if value:
+                return value
+        return None
 
     def runtime_env(self):
-        """Read the selected root's runtime.env; never inherit ambient credentials.
+        """Provider bindings for one dispatch, keyed as the adapters read them; never ambient credentials."""
+        result = {}
+        for name, key in SECRET_ENV.items():
+            value = self._secret(name)
+            if value is None:
+                continue
+            if value.startswith('<'):
+                raise ConfigError('selected runtime.env is invalid: unconfigured resource %s' % key)
+            result[key] = _resolve_ref(value, name) if value.startswith('cv://') else value
+        email = self.providers.get('email')
+        if email:
+            helper = Path(email['helper']).expanduser()
+            result['PROMO_SEND_GMAIL'] = str(helper if helper.is_absolute() else self.root / helper)
+        if self.providers['discord']['allow_embed']:
+            result['PROMO_DISCORD_ALLOW_EMBED'] = '1'
+        if self.providers.get('mastodon'):
+            result['PROMO_MASTODON_INSTANCE'] = self.providers['mastodon']['instance']
+        if self.providers.get('bluesky'):
+            result['PROMO_BLUESKY_HANDLE'] = self.providers['bluesky']['handle']
+        return result
 
-        A ``cv://<record>/<credential>`` value is resolved through the credvault library here,
-        at the moment of use; any other value is taken literally (paths, ids, flags)."""
-        from .private_storage import read_text
-        allowed = {'PROMO_SEND_GMAIL', 'PROMO_DISCORD_BOT_TOKEN',
-                   'PROMO_DISCORD_ANNOUNCE_CHANNEL_ID', 'PROMO_DISCORD_ALLOW_EMBED',
-                   'PROMO_MASTODON_INSTANCE', 'PROMO_MASTODON_TOKEN',
-                   'PROMO_BLUESKY_HANDLE', 'PROMO_BLUESKY_APP_PASSWORD'}
-        try:
-            body = read_text(self.data_path('runtime.env'), missing='')
-            result = {}
-            for number, line in enumerate(body.splitlines(), 1):
-                line = line.strip()
-                if not line or line.startswith('#'):
-                    continue
-                key, separator, value = line.partition('=')
-                key, value = key.strip(), value.strip()
-                if not separator or key not in allowed or key in result:
-                    raise ValueError('invalid or duplicate resource key at line ' + str(number))
-                if value.startswith(('"', "'")):
-                    if len(value) < 2 or value[-1] != value[0]:
-                        raise ValueError('unclosed resource quote at line ' + str(number))
-                    value = value[1:-1]
-                if '\x00' in value or value.startswith('<'):
-                    raise ValueError('unconfigured resource at line ' + str(number))
-                result[key] = _resolve_ref(value, number) if value.startswith('cv://') else value
-            if result.get('PROMO_SEND_GMAIL'):
-                helper = Path(result['PROMO_SEND_GMAIL']).expanduser()
-                result['PROMO_SEND_GMAIL'] = str(helper if helper.is_absolute() else self.root / helper)
-            return result
-        except (OSError, ValueError, RuntimeError) as exc:
-            raise ConfigError('selected runtime.env is invalid: ' + str(exc)) from exc
+    def reddit_credentials(self):
+        """All five Reddit reader values from secrets/reddit.env, or {} when any is missing."""
+        creds = {key: self._secret(name) for name, key in REDDIT.items()}
+        return creds if all(creds.values()) else {}
 
     # --- product-level gates ---
     @property
     def send_mode(self) -> str:
-        return str(self.product.get("send_mode", "dry_run"))
+        return self.product['send_mode']
 
     @property
     def aff_base(self) -> str:
-        return str(self.product.get("aff_base", ""))
+        return self.product['aff_base']
 
     @property
     def banned_claims(self) -> list:
-        return list(self.product.get("banned_claims", []))
+        return list(self.product['banned_claims'])
+
+    @property
+    def display_name(self) -> str:
+        return self.product.get('display_name') or self.product['name']
 
     # --- channels ---
     def channels(self) -> list:
-        chans = self.registry.get("channels", [])
-        return chans if isinstance(chans, list) else []
+        return [{'slug': slug, **{k: v for k, v in row.items() if k != 'throttle'}}
+                for slug, row in self._channels.items()]
 
     def channel(self, slug: str) -> dict | None:
-        for c in self.channels():
-            if c.get("slug") == slug:
-                return c
-        return None
+        row = self._channels.get(slug)
+        return None if row is None else {'slug': slug, **{k: v for k, v in row.items() if k != 'throttle'}}
 
     def live_authorize_token(self, slug: str) -> str | None:
-        """Optional per-channel EXPECTED value for the PROMO_LIVE_AUTHORIZED_<CH> env token.
+        """The expected PROMO_LIVE_AUTHORIZED_<CH> value, when the channel references one.
 
-        When a channel declares `live_authorize_token` in registry.json, dispatch's second
-        factor is strengthened from existence-only to a constant-time equality check (the env
-        value must EQUAL this configured secret). Returns None when unset -> existence-only
-        (any non-empty env value authorizes), which is the documented default.
-        """
-        ch = self.channel(slug) or {}
-        tok = ch.get("live_authorize_token")
-        if tok in (None, ""):
+        Unset -> None (existence-only, the documented default). A reference that resolves to nothing
+        yields an unguessable value, so the gate stays closed instead of weakening."""
+        ref = (self._channels.get(slug) or {}).get('live_authorize_token')
+        if not ref:
             return None
-        return str(tok)
+        value = sc.read_secret_source(self._cfg.skill, self._cfg.root, ref, os.environ)
+        return value or _secrets.token_hex(32)
 
     def policy(self, slug: str) -> dict:
-        doc = _load_doc(self.data_path('channels', slug, 'policy.json')) or {}
-        if not isinstance(doc, dict):
-            raise ConfigError('channel policy must be an object')
-        return doc
+        row = self._channels.get(slug)
+        return dict(row['throttle']) if row else dict(self._default_throttle)
 
     def copy(self, campaign: str) -> list:
-        self.data_path('copy', "%s.json" % campaign)  # Prove the optional YAML fallback too.
-        doc = _load_doc(self.data_path('copy', "%s.yaml" % campaign))
-        if doc is None:
-            doc = _load_doc(self.data_path('copy', "%s.json" % campaign))
-        if doc is not None and (not isinstance(doc, list) or any(not isinstance(arm, dict) for arm in doc)):
-            raise ConfigError('copy library must be a list of arms')
-        return doc or []
+        return list((self._campaigns.get(campaign) or {}).get('arms', []))
 
     def audiences(self) -> dict:
-        self.data_path('audiences.json')
-        doc = _load_doc(self.data_path('audiences.yaml'))
-        if doc is None:
-            doc = _load_doc(self.data_path('audiences.json'))
-        return doc or {}
+        return self._audiences
 
     def data_path(self, *parts) -> Path:
         try:
@@ -258,11 +187,19 @@ class Config:
 
 
 def load(explicit: str | None = None) -> Config:
-    return Config(find_config_dir(explicit))
+    """The selected companion's configuration: --config/--config-dir, else PROMOTION_ASSISTANT_CONFIG,
+    else the proven sibling promotion-assistant-config. Every failure is one ConfigError naming the fix."""
+    try:
+        return Config(sc.load_config(__file__, config_dir=explicit))
+    except sc.ConfigProblem as exc:
+        raise ConfigError(str(exc)) from exc
+
+
+def find_config_dir(explicit: str | None = None) -> Path:
+    return load(explicit).root
 
 
 if __name__ == "__main__":
-    import sys
     try:
         cfg = load(sys.argv[1] if len(sys.argv) > 1 else None)
     except ConfigError as e:

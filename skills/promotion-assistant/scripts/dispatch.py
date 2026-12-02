@@ -2,7 +2,7 @@
 """L3 dispatch — the ONE outbound exit. Fail-closed dry-run is the default, not an option.
 
 Every real send/post/DM in the whole system goes through dispatch(). It asserts BOTH:
-  1. product.json.send_mode == "live", AND
+  1. product send_mode == "live", AND
   2. environment token PROMO_LIVE_AUTHORIZED_<CHANNEL> is PRESENT (any non-empty value).
      Second factor strength is config-driven: if the per-channel config declares an expected
      `live_authorize_token`, the env value must additionally EQUAL it (constant-time compare);
@@ -162,7 +162,7 @@ def dispatch(decision: dict, *, cfg, throttle, env=None) -> dict:
     try:
         resources = cfg.runtime_env()
     except ConfigError:
-        reason = 'selected runtime resources are invalid; repair runtime.env before retrying'
+        reason = 'selected runtime resources are invalid; repair the companion configuration before retrying'
         receipt = providers._not_applied(payload, platform, reason)
         return result('failed', live=False, provider=receipt, receipt=receipt,
                       reason=reason, safe_to_retry=True)

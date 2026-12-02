@@ -29,7 +29,7 @@ def _honest_props(cfg):
 
 
 def listing(cfg) -> dict:
-    product = cfg.product.get("product") or cfg.product.get("name") or "the gateway"
+    product = cfg.display_name
     props = _honest_props(cfg)
     desc = ("%s community server -- an OpenAI-compatible AI gateway for RP frontends (JanitorAI, "
             "SillyTavern, RisuAI, Agnai). %s Grab a free model to start; ask for help with setup in "
@@ -53,7 +53,7 @@ def listing(cfg) -> dict:
 
 
 def keybot_spec(cfg) -> str:
-    product = cfg.product.get("product") or cfg.product.get("name") or "the gateway"
+    product = cfg.display_name
     aff = cfg.aff_base + "discord"
     return (
         "=" * 66 + "\n"

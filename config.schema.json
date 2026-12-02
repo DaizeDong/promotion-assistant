@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-config:promotion-assistant",
+  "title": "Promotion Assistant Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product", "providers", "audiences"],
+  "properties": {
+    "product": {"$ref": "#/$defs/product"},
+    "providers": {"$ref": "#/$defs/providers"},
+    "channels": {"type": "object", "additionalProperties": {"$ref": "#/$defs/channel"},
+                 "description": "One file per channel; the file name is the channel slug."},
+    "audiences": {"$ref": "#/$defs/audiences"},
+    "campaigns": {"type": "object", "additionalProperties": {"$ref": "#/$defs/campaign"},
+                  "description": "One file per campaign; the file name is the campaign name passed to --campaign."}
+  },
+  "x-config": {
+    "schema_version": 1,
+    "skill": "promotion-assistant",
+    "discovery": {"env": "PROMOTION_ASSISTANT_CONFIG", "sibling": "promotion-assistant-config"},
+    "documents": {
+      "product": {"artifact": "config-product"},
+      "providers": {"artifact": "config-providers"},
+      "channels": {"artifact": "config-channels"},
+      "audiences": {"artifact": "config-audiences"},
+      "campaigns": {"artifact": "config-campaigns"}
+    },
+    "assets": {
+      "brief": {"artifact": "config-brief", "format": "text", "required": false,
+                "description": "Owner notes for drafting: positioning, personas and per-channel notes. No code reads it; Claude reads it before writing copy."}
+    },
+    "secrets": {
+      "discord_bot_token": {"sources": ["artifact:runtime_bindings#PROMO_DISCORD_BOT_TOKEN"],
+                            "description": "Bot token of a dedicated promotion bot on your own Discord server."},
+      "discord_announce_channel": {"sources": ["artifact:runtime_bindings#PROMO_DISCORD_ANNOUNCE_CHANNEL_ID"],
+                                   "description": "Numeric id of the announce channel the bot posts to."},
+      "mastodon_token": {"sources": ["artifact:runtime_bindings#PROMO_MASTODON_TOKEN"],
+                         "description": "Mastodon app access token with write:statuses."},
+      "bluesky_app_password": {"sources": ["artifact:runtime_bindings#PROMO_BLUESKY_APP_PASSWORD"],
+                               "description": "Bluesky app password for the handle in providers /bluesky/handle."},
+      "reddit_client_id": {"sources": ["artifact:reddit-credentials#REDDIT_CLIENT_ID"],
+                           "description": "Reddit script-app client id for the read-only participation reader."},
+      "reddit_client_secret": {"sources": ["artifact:reddit-credentials#REDDIT_CLIENT_SECRET"],
+                               "description": "Reddit script-app client secret."},
+      "reddit_username": {"sources": ["artifact:reddit-credentials#REDDIT_USERNAME"],
+                          "description": "Reddit account the reader authenticates as."},
+      "reddit_password": {"sources": ["artifact:reddit-credentials#REDDIT_PASSWORD"],
+                          "description": "Password of that Reddit account."},
+      "reddit_user_agent": {"sources": ["artifact:reddit-credentials#REDDIT_USER_AGENT"],
+                            "description": "User agent Reddit requires for API reads."}
+    },
+    "env": {
+      "PROMO_NOTIFIER_PY": {"type": "string", "description": "Path of the Discord notifier script used for alerts; default ~/.local/notifier.py."},
+      "PROMO_REMINDER_PY": {"type": "string", "description": "Path of schedule-reminder's reminder.py used by plan; default ~/.local/schedule-reminder/reminder.py."},
+      "SCHEDULE_RELAY_PY": {"type": "string", "description": "Path of the schedule-reminder relay used for alerts when set."},
+      "CLAUDE_MACHINE_ID": {"type": "string", "description": "This machine's fixed id; names the per-machine event and preview lanes. Required for dispatch."},
+      "CLAUDE_MACHINE_ROLE": {"type": "string", "description": "primary or secondary; a secondary machine refuses scheduled work."}
+    },
+    "checks": ["skills/promotion-assistant/scripts/config_checks.py:check_channel_slugs"],
+    "commands": {"cli": "skills/promotion-assistant/scripts/config_cli.py"}
+  },
+  "$defs": {
+    "secret_ref": {
+      "type": ["string", "null"],
+      "pattern": "^(env:[A-Z][A-Z0-9_]*|artifact:[a-z0-9]+([-_][a-z0-9]+)*(#[A-Za-z0-9_.-]+)?)$"
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "compliance", "participation"],
+      "description": "The product being promoted and the global send gate.",
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "pattern": "^[^<]", "x-scope": "shared", "examples": ["AcmeCorp"],
+                 "description": "Product name; it keys schedule obligations and names the product in generated copy."},
+        "display_name": {"type": ["string", "null"], "minLength": 1, "default": null, "x-scope": "shared",
+                         "examples": ["Acme Gateway"],
+                         "description": "Name used in guides, cards and drafts; null uses name."},
+        "enabled": {"type": "boolean", "default": true, "x-scope": "shared",
+                    "description": "false blocks every dispatch and preparation for this product."},
+        "send_mode": {"type": "string", "enum": ["dry_run", "live"], "default": "dry_run", "x-scope": "shared",
+                      "description": "The global send gate; live also needs PROMO_LIVE_AUTHORIZED_<CHANNEL> in the process."},
+        "aff_base": {"type": "string", "default": "", "x-scope": "shared", "examples": ["https://example.com/?ref="],
+                     "description": "Conversion link prefix; the arm's utm content or id is appended as channel attribution."},
+        "from_addr": {"type": ["string", "null"], "default": null, "x-scope": "shared", "examples": ["user1@example.com"],
+                      "description": "Sender address frozen into email payloads; null leaves it to the email helper."},
+        "value_props": {"type": "array", "default": [], "x-scope": "shared", "items": {"type": "string", "minLength": 1},
+                        "examples": [["One key for every model"]],
+                        "description": "Value propositions; the first three feed guides, listings and keybot copy."},
+        "banned_claims": {"type": "array", "default": [], "x-scope": "shared", "items": {"type": "string", "minLength": 1},
+                          "examples": [["unlimited free"]],
+                          "description": "Phrases the compliance gate blocks, added to the built-in over-claim floor."},
+        "compliance": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "CAN-SPAM footer facts for email.",
+          "properties": {
+            "physical_address": {"type": ["string", "null"], "default": null, "x-scope": "shared",
+                                 "examples": ["1 Example Plaza, New York, NY 10001"],
+                                 "description": "Postal address in the email footer; null blocks commercial email."},
+            "unsubscribe_url": {"type": ["string", "null"], "default": null, "x-scope": "shared",
+                                "examples": ["https://example.com/unsubscribe"],
+                                "description": "Unsubscribe link in the email footer; null blocks commercial email."}
+          }
+        },
+        "participation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Inputs of the participation copilot's search queries when no Reddit credentials are present.",
+          "properties": {
+            "pain_points": {"type": "array", "items": {"type": "string", "minLength": 1}, "x-scope": "shared",
+                            "default": ["proxy 500 errors", "rate limits", "which API to use"],
+                            "description": "Problems your product solves; an empty list uses the default."},
+            "category": {"type": "string", "minLength": 1, "default": "OpenAI-compatible gateway", "x-scope": "shared",
+                         "description": "Product category used in search queries."},
+            "competitors": {"type": "array", "default": [], "x-scope": "shared", "items": {"type": "string", "minLength": 1},
+                            "examples": [["ExampleRival"]],
+                            "description": "Competitor names added to search queries."}
+          }
+        }
+      }
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["discord"],
+      "description": "Non-secret provider settings; credentials are declared secrets.",
+      "properties": {
+        "email": {
+          "type": "object",
+          "x-optional": true,
+          "additionalProperties": false,
+          "required": ["helper"],
+          "description": "The email helper; off while absent, and email channels then report not configured.",
+          "properties": {
+            "helper": {"type": "string", "minLength": 1, "x-scope": "per-machine", "examples": ["/opt/acmecorp/send_mail.py"],
+                       "description": "Script implementing the reviewed-email-v1 contract; absolute, or relative to the companion root."}
+          }
+        },
+        "discord": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Own-server Discord posting; the bot token and channel id are secrets.",
+          "properties": {
+            "allow_embed": {"type": "boolean", "default": false, "x-scope": "shared",
+                            "description": "true lets a post show its link preview card; false suppresses embeds."}
+          }
+        },
+        "mastodon": {
+          "type": "object",
+          "x-optional": true,
+          "additionalProperties": false,
+          "required": ["instance"],
+          "description": "Mastodon posting; off while absent.",
+          "properties": {
+            "instance": {"type": "string", "pattern": "^https?://", "x-scope": "shared", "examples": ["https://mastodon.example"],
+                         "description": "Base URL of your Mastodon instance."}
+          }
+        },
+        "bluesky": {
+          "type": "object",
+          "x-optional": true,
+          "additionalProperties": false,
+          "required": ["handle"],
+          "description": "Bluesky posting; off while absent.",
+          "properties": {
+            "handle": {"type": "string", "minLength": 1, "x-scope": "shared", "examples": ["acmecorp.bsky.social"],
+                       "description": "Bluesky handle that posts."}
+          }
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "throttle"],
+      "description": "One registered channel.",
+      "properties": {
+        "platform": {"type": "string", "minLength": 1, "x-scope": "shared", "examples": ["mastodon"],
+                     "description": "Provider platform: email, discord, mastodon, bluesky, reddit, x, producthunt, hackernews or janitorai-card."},
+        "transport": {"type": "string", "minLength": 1, "default": "post", "x-scope": "shared",
+                      "description": "post, rest, smtp, email or manual; smtp and email select the email checks."},
+        "account_handle": {"type": ["string", "null"], "minLength": 1, "default": null, "x-scope": "shared",
+                           "examples": ["acmecorp"],
+                           "description": "Account that acts; keys throttle buckets and receipts. null uses default."},
+        "warmup_state": {"type": "string", "enum": ["browse", "like", "follow_comment", "nonpromo_post", "normal"],
+                         "default": "normal", "x-scope": "shared",
+                         "description": "Warmup stage of the account; each stage allows only its own actions and never skips one."},
+        "enabled": {"type": "boolean", "default": true, "x-scope": "shared",
+                    "description": "false blocks dispatch and preparation on this channel."},
+        "audience_mode": {"type": ["string", "null"], "enum": ["addressed", "owned_broadcast", null], "default": null,
+                          "x-scope": "shared",
+                          "description": "addressed sends to audience segment rows; owned_broadcast posts to destination. null means addressed for email transports and blocked otherwise."},
+        "destination": {"type": ["string", "null"], "minLength": 1, "default": null, "x-scope": "shared",
+                        "examples": ["https://mastodon.example/@acmecorp"],
+                        "description": "The account-specific destination of an owned broadcast."},
+        "email_helper_contract": {"type": ["string", "null"], "enum": ["reviewed-email-v1", null], "default": null,
+                                  "x-scope": "shared",
+                                  "description": "Set to reviewed-email-v1 once the email helper implements that contract."},
+        "live_authorize_token": {"$ref": "#/$defs/secret_ref", "default": null, "x-scope": "secret",
+                                 "description": "Reference to the expected PROMO_LIVE_AUTHORIZED_<CHANNEL> value; when set, the env value must equal it. null accepts any non-empty value."},
+        "throttle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["backoff", "rampup"],
+          "description": "Pacing for this channel's account.",
+          "properties": {
+            "day_cap": {"type": "number", "minimum": 0, "default": 10, "x-scope": "shared",
+                        "description": "Actions per day before AIMD adjustment."},
+            "min_gap_sec": {"type": "number", "minimum": 0, "default": 0, "x-scope": "shared",
+                            "description": "Smallest gap between two actions, in seconds; plan spaces items by it."},
+            "max_growth_mult": {"type": "number", "exclusiveMinimum": 0, "default": 3.0, "x-scope": "shared",
+                                "description": "Ceiling of additive growth as a multiple of day_cap."},
+            "backoff": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Multiplicative decrease after a rate-limit signal.",
+              "properties": {
+                "factor": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.5, "x-scope": "shared",
+                           "description": "Capacity multiplier on a 429 or warning."},
+                "cooldown_h": {"type": "number", "minimum": 0, "default": 24, "x-scope": "shared",
+                               "description": "Hours of cooldown after a rate-limit signal."}
+              }
+            },
+            "rampup": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Additive growth after a stable stretch.",
+              "properties": {
+                "stable_days": {"type": "number", "minimum": 0, "default": 7, "x-scope": "shared",
+                                "description": "Days without a signal before capacity grows."},
+                "factor": {"type": "number", "minimum": 1, "default": 1.2, "x-scope": "shared",
+                           "description": "Capacity multiplier per growth step."}
+              }
+            }
+          }
+        }
+      }
+    },
+    "audiences": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Addressed recipients, grouped by segment.",
+      "properties": {
+        "segments": {"type": "object", "default": {}, "x-scope": "shared",
+                     "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/recipient"}},
+                     "examples": [{"newsletter": [{"recipient": "user1@example.com", "recipient_country": "US"}]}],
+                     "description": "Segment name to its recipient rows; an arm's segment selects one.",
+                     "x-doc": "Each row is an object with recipient (required: an address or handle) and recipient_country (an ISO code or null). Recipients in GDPR-style countries also need a consent record."}
+      }
+    },
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recipient"],
+      "properties": {
+        "recipient": {"type": "string", "minLength": 1, "x-scope": "shared", "description": "Address or handle."},
+        "recipient_country": {"type": ["string", "null"], "default": null, "x-scope": "shared",
+                              "description": "ISO country code; GDPR-style countries need a consent record."}
+      }
+    },
+    "campaign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arms"],
+      "description": "One campaign: its arms are the bandit's choices.",
+      "properties": {
+        "arms": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/arm"}, "x-scope": "shared",
+                 "description": "The campaign's copy variants."}
+      }
+    },
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "channel", "utm"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "x-scope": "shared", "examples": ["launch-a"],
+               "description": "Arm id; bandit state and observations key on it."},
+        "channel": {"type": "string", "minLength": 1, "x-scope": "shared", "examples": ["mastodon-main"],
+                    "description": "Slug of the channel this arm runs on."},
+        "segment": {"type": ["string", "null"], "default": null, "x-scope": "shared",
+                    "description": "Audience segment for addressed channels."},
+        "action": {"type": "string", "enum": ["like", "follow", "comment", "post_nonpromo", "post", "dm"], "default": "post",
+                   "x-scope": "shared", "description": "Action the throttle and warmup gate admit."},
+        "hook": {"type": ["string", "null"], "default": null, "x-scope": "shared",
+                 "description": "Subject or headline."},
+        "body": {"type": "string", "default": "", "x-scope": "shared", "description": "Post or message body."},
+        "utm": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "UTM tags frozen into the payload; content also names the link attribution.",
+          "properties": {
+            "source": {"type": ["string", "null"], "default": null, "x-scope": "shared", "description": "utm_source."},
+            "medium": {"type": ["string", "null"], "default": null, "x-scope": "shared", "description": "utm_medium."},
+            "campaign": {"type": ["string", "null"], "default": null, "x-scope": "shared", "description": "utm_campaign."},
+            "content": {"type": ["string", "null"], "default": null, "x-scope": "shared",
+                        "description": "utm_content; appended to aff_base, else the arm id is."},
+            "term": {"type": ["string", "null"], "default": null, "x-scope": "shared", "description": "utm_term."}
+          }
+        }
+      }
+    }
+  }
+}

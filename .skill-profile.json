@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "selected": {
+    "DATA.md": {
+      "why": "users keep, inspect and restore the companion, and retention depends on run state",
+      "watch": [
+        "skills/promotion-assistant/scripts/private_storage.py",
+        "skills/promotion-assistant/scripts/events.py"
+      ]
+    },
+    "ROADMAP.md": {
+      "why": "committed public work"
+    }
+  },
+  "pending": {},
+  "declined": {}
+}

@@ -33,7 +33,7 @@ capacity and the current policy limit. Legacy buckets without consumption metada
 period and learned capacity but wait for a normal refill before admitting another request.
 
 ## The Dry-Run Exit (`scripts/dispatch.py`, the One Outbound Function)
-fail-closed: real egress requires `product.json.send_mode=="live"` **AND** env
+fail-closed: real egress requires product `send_mode=="live"` **AND** env
 `PROMO_LIVE_AUTHORIZED_<CHANNEL>`. Missing either → SIMULATE: run the full pipeline (compliance →
 throttle), write an `event_type=simulated` row + a `metrics/dry-run.jsonl.d/<machine-id>.jsonl` record (would-send content +
 estimated recipients), and perform ZERO network egress. So the metrics stream + bandit train with no

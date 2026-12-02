@@ -40,7 +40,7 @@ def invite_copy(cfg, handle: str, *, reward_hint: str = "") -> dict:
     carries THEIR code so their referrals attribute back to them."""
     code = advocate_code(handle)
     aff = cfg.aff_base + code
-    product = cfg.product.get("product") or cfg.product.get("name") or "this gateway"
+    product = cfg.display_name
     reward = (" " + reward_hint.strip()) if reward_hint else ""
     body = ("Using %s for my setup and it's been solid. If you want to try it, my link:%s\n%s"
             % (product, reward, aff))

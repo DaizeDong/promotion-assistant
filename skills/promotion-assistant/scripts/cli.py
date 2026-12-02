@@ -21,7 +21,7 @@
   promotion-assistant report     [--funnel|--bandit] funnel + arm convergence
   promotion-assistant doctor                         health / compliance / dry-run self-check
 
-Everything is DRY-RUN unless product.json.send_mode==live AND PROMO_LIVE_AUTHORIZED_<CHANNEL> is set
+Everything is DRY-RUN unless product send_mode==live AND PROMO_LIVE_AUTHORIZED_<CHANNEL> is set
 (enforced in dispatch.py, not here).
 """
 from __future__ import annotations
@@ -56,7 +56,7 @@ def cmd_init(args):
         print("product   :", cfg.product.get("name"), "| send_mode:", cfg.send_mode)
     except _config.ConfigError as e:
         print("no config yet ->", e)
-        print("create one from the template (see runbooks/new-machine.md) and set PROMOTION_ASSISTANT_CONFIG.")
+        print("start one with `python skills/promotion-assistant/scripts/config_cli.py init --config-dir <private clone>` (CONFIG.md).")
         return 2
     return 0
 
@@ -152,8 +152,7 @@ def cmd_participate(args):
     if sub == "discover":
         # Read-only. Prefer official OAuth (your account); else emit the site:reddit.com queries for
         # the operator to run through their search tooling (tavily/brightdata). Never scrapes.
-        secrets = cfg.root / "secrets" / "reddit.env"
-        creds = _rr.load_reddit_creds(secrets)
+        creds = cfg.reddit_credentials()
         posts = []
         if creds:
             tok, err = _rr.get_oauth_token(creds)
@@ -165,10 +164,10 @@ def cmd_participate(args):
             else:
                 print("oauth error: %s" % err)
         if not posts:
-            pains = (cfg.product.get("pain_points")
-                     or ["proxy 500 errors", "rate limits", "which API to use"])
-            cat = cfg.product.get("category", "OpenAI-compatible gateway")
-            comps = cfg.product.get("competitors", [])
+            participation = cfg.product["participation"]
+            pains = participation["pain_points"] or ["proxy 500 errors", "rate limits", "which API to use"]
+            cat = participation["category"]
+            comps = participation["competitors"]
             queries = _rr.build_search_queries(pains, cat, competitors=comps, subreddit=args.sub)
             print("No Reddit OAuth creds (secrets/reddit.env) -- run these site:reddit.com searches")
             print("through your search tooling (tavily/brightdata), then feed results back:\n")
@@ -202,7 +201,7 @@ def cmd_participate(args):
             print("invalid draft source --url: %s" % exc, file=sys.stderr)
             return 2
         graduated = bool(args.graduated)
-        product = cfg.product.get("product") or cfg.product.get("name") or "the product"
+        product = cfg.display_name
         aff = cfg.aff_base + (args.aff_code or "reddit_participation")
         # thread context: the human pastes title/body (or a fetched post could be passed); keep simple
         post = {"title": args.title or "", "body": args.body or "", "intent": args.intent}
@@ -348,9 +347,9 @@ def cmd_growth(args):
 def cmd_authorize(args):
     ch = args.channel.upper().replace("-", "_")
     print("To go LIVE on channel %r (irreversible outreach — only after you control the account):" % args.channel)
-    print("  1) set product.json send_mode = \"live\"")
+    print("  1) python skills/promotion-assistant/scripts/config_cli.py set product /send_mode live")
     print("  2) export PROMO_LIVE_AUTHORIZED_%s=<any-non-empty-token>" % ch)
-    print("  3) bind the channel keys in the selected companion's runtime.env as cv:// references (never values); run doctor")
+    print("  3) bind the channel's secrets in the companion's runtime.env as cv:// references (never values); run doctor")
     print("Until BOTH are present, dispatch() simulates and writes metrics/dry-run.jsonl.d/<machine-id>.jsonl (zero egress).")
     return 0
 
@@ -395,7 +394,7 @@ def cmd_doctor(args):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="promotion-assistant")
-    p.add_argument("--config", help="path to product config repo (else $PROMOTION_ASSISTANT_CONFIG)")
+    p.add_argument("--config", "--config-dir", dest="config", help="the PRIVATE companion root (else $PROMOTION_ASSISTANT_CONFIG, then the proven sibling)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init").set_defaults(fn=cmd_init)
     sc = sub.add_parser("channels"); sc.add_argument("what", nargs="?", default="list"); sc.add_argument("--json", action="store_true"); sc.set_defaults(fn=cmd_channels)
@@ -433,9 +432,8 @@ def main(argv=None):
         return args.fn(args)
     except _config.ConfigError as e:
         sys.stderr.write("promotion-assistant: no usable config (%s)\n" % e)
-        sys.stderr.write("  -> create a skeleton with `python skills/promotion-assistant/scripts/init_config.py --out <dir>`, "
-                         "then fill and commit the separate PRIVATE companion. Check it with "
-                         "`python scripts/cli.py --config <dir> init`.\n")
+        sys.stderr.write("  -> `python skills/promotion-assistant/scripts/config_cli.py doctor` names what is missing; "
+                         "`config_cli.py init --config-dir <private clone>` starts a new companion (CONFIG.md).\n")
         return 2
 
 

@@ -81,7 +81,7 @@ def build_guide(cfg, frontend: str, aff_code=None) -> dict:
     if not fe:
         return {"status": "error", "reason": "unknown frontend %r; known: %s"
                 % (frontend, ", ".join(FRONTENDS))}
-    product = cfg.product.get("product") or cfg.product.get("name") or "the gateway"
+    product = cfg.display_name
     aff = _aff_url(cfg, aff_code)
     props = _honest_props(cfg)
     steps = "\n".join("%d. %s" % (i + 1, f) for i, f in enumerate(fe["fields"]))
@@ -113,7 +113,7 @@ def build_all(cfg, aff_code=None) -> list:
 def build_proxy_card(cfg, aff_code=None) -> dict:
     """A SFW proxy-guide 'character card' blurb (a durable SEO surface on Chub/JanitorAI). It is a
     genuine how-to, never an ad, and carries the aff link."""
-    product = cfg.product.get("product") or cfg.product.get("name") or "the gateway"
+    product = cfg.display_name
     aff = _aff_url(cfg, aff_code)
     props = _honest_props(cfg)
     blurb = (

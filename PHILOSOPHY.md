@@ -26,7 +26,7 @@ post to the host's own workflow. It is not a way around platform rules.
 The channel matrix, six-layer funnel, selection rule and compliance gate are reusable; caps,
 audiences, copy and thresholds change with each product and platform. The public skill holds the
 methods, and a PRIVATE companion selected by `--config`, `PROMOTION_ASSISTANT_CONFIG` or the
-sibling companion holds the policy. Channel limits are read from each channel's `policy.json` at
+sibling companion holds the policy. Channel limits are read from each channel's `throttle` settings at
 runtime, and observed rate-limit responses adjust throttling. Provider resources bind to the
 selected companion on every dispatch, so switching products never inherits another product's
 credentials. Rejected alternatives: platform limits hardcoded in the engine, and a copy of the

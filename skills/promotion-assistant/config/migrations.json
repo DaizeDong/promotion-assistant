@@ -1,0 +1,11 @@
+{
+  "transitions": [
+    {
+      "from": 0, "to": 1, "kind": "transform", "module": "0001_from_legacy.py",
+      "summary": "Adopt config.schema.json: product, registry rows with their channel policies, audiences, campaigns and the non-secret runtime.env values move under config/; keys no code reads move to config/brief.json",
+      "legacy_markers": ["product.json", "registry.json"],
+      "sources": ["product.json", "registry.json", "audiences.json", "channels/*/policy.json", "copy/*.json", "runtime.env"],
+      "retire": ["product.json#/schema_version", "registry.json#/schema_version", "registry.json#/spec_version", "registry.json#/product", "registry.json#/channels/*/slug"]
+    }
+  ]
+}

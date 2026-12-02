@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [0.3.1] - 2026-12-02
+
+### Changed
+- The storage contract describes the companion README, ignore rules, folder markers, secrets notes,
+  credential templates and runbooks by what they hold, and drops the `scripts/apply.README.md` row
+  that no initializer writes any more.
+
 ## [0.3.0] - 2026-12-02
 
 ### Changed

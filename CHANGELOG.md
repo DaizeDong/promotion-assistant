@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [0.3.2] - 2026-12-02
+
+- README has a full Simplified Chinese copy, README_CN.md, and both carry a language switcher at the top.
+- The install command and documentation list in both READMEs are generated blocks.
+
 ## [0.3.1] - 2026-12-02
 
 ### Changed

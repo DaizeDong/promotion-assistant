@@ -1,5 +1,9 @@
 # promotion-assistant
 
+<!-- generated:languages -->
+**English** | [简体中文](README_CN.md)
+<!-- /generated:languages -->
+
 A Claude Code skill that plans product promotion across email, posts, forum replies and DMs,
 reviews every destination before dispatch, and learns from funnel feedback with a discounted
 Thompson-Sampling bandit. Dispatch defaults to dry-run.
@@ -27,9 +31,11 @@ built this way is in [PHILOSOPHY.md](PHILOSOPHY.md).
 
 ## Install
 
-```
+<!-- generated:install -->
+```text
 /plugin install github:DaizeDong/promotion-assistant
 ```
+<!-- /generated:install -->
 
 Or clone it into `~/.claude/plugins/promotion-assistant`. It needs Python 3.11+, Git,
 `jsonschema>=4.17` and the `fleet_guards` runtime package, which resolves the companion. Planning
@@ -64,10 +70,12 @@ your product, or run the CLI listed in [SKILL.md](skills/promotion-assistant/SKI
 
 ## Documentation
 
-- [PHILOSOPHY.md](PHILOSOPHY.md)
+<!-- generated:docs -->
 - [CONFIG.md](CONFIG.md)
 - [DATA.md](DATA.md)
+- [PHILOSOPHY.md](PHILOSOPHY.md)
 - [ROADMAP.md](ROADMAP.md)
+<!-- /generated:docs -->
 
 ## Acknowledgements and Citation
 

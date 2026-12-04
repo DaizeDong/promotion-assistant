@@ -10,7 +10,7 @@ Anti-pattern guarded: "random delay == safe" is FALSE — jitter only changes ti
 pattern. So this layer also exposes session-density / navigation-variance hooks that the
 provider layer must honor (here we model density + lognormal inter-action gaps).
 
-State persists in metrics/throttle-state.json. Pure-Python, deterministic under an injected
+State persists in the companion node `throttle` (data/throttle.json). Pure-Python, deterministic under an injected
 clock + RNG seed.
 """
 from __future__ import annotations

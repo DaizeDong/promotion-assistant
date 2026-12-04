@@ -5,7 +5,7 @@ config.schema.json at the repository root defines every setting; skill_config.py
 the PRIVATE companion through fleet_guards.runtime, validates it, fills defaults and freezes it.
 This module adapts that view to the engine: product, channels with their throttle policy,
 audiences, campaigns, and the provider bindings a dispatch needs. Credentials are declared secrets
-read from the companion's runtime.env; a cv:// value is resolved through the credvault library at
+read from the companion's secrets/providers.env; a cv:// value is resolved through the credvault library at
 the moment of use, so the file holds references, not credentials. Live authorization remains a
 separate process-local gate. CONFIG.md describes every field.
 """
@@ -20,6 +20,7 @@ from . import skill_config as sc
 from .private_storage import check
 
 SKILL = "promotion-assistant"
+REPO = Path(__file__).resolve().parents[3]
 SECRET_ENV = {"discord_bot_token": "PROMO_DISCORD_BOT_TOKEN",
               "discord_announce_channel": "PROMO_DISCORD_ANNOUNCE_CHANNEL_ID",
               "mastodon_token": "PROMO_MASTODON_TOKEN",
@@ -68,6 +69,7 @@ class Config:
         except (OSError, ValueError, TypeError, RuntimeError) as exc:
             raise ConfigError(str(exc)) from exc
         self._cfg = loaded
+        self._lay = None
         self.product = _plain(sc.thaw(loaded.get('product')))
         self.providers = sc.thaw(loaded.get('providers'))
         self._channels = {slug: _plain(sc.thaw(row)) for slug, row in loaded.collection('channels').items()}
@@ -97,7 +99,7 @@ class Config:
             if value is None:
                 continue
             if value.startswith('<'):
-                raise ConfigError('selected runtime.env is invalid: unconfigured resource %s' % key)
+                raise ConfigError('selected secrets/providers.env is invalid: unconfigured resource %s' % key)
             result[key] = _resolve_ref(value, name) if value.startswith('cv://') else value
         email = self.providers.get('email')
         if email:
@@ -163,27 +165,36 @@ class Config:
     def audiences(self) -> dict:
         return self._audiences
 
-    def data_path(self, *parts) -> Path:
+    # Runtime DATA lives in the PRIVATE companion at the paths layout.json gives each address.
+    def store(self, address, **params) -> Path:
+        """The checked companion path of one file node, e.g. store('runs', run=ID)."""
         try:
-            path = check(self.root.joinpath(*parts))
-            if not path.is_relative_to(self.root):
-                raise ValueError('runtime path escapes selected config root')
-            return path
+            return self._checked(self._layout().path(address, **params))
         except (OSError, ValueError, TypeError, RuntimeError) as exc:
             raise ConfigError(str(exc)) from exc
 
-    # Runtime DATA is versioned in the PRIVATE companion.
-    def metrics_dir(self) -> Path:
-        d = self.data_path('metrics')
-        for name in ('events.jsonl.d', 'dry-run.jsonl.d', 'bandit-state.json', 'throttle-state.json', 'suppression.csv', 'runs'):
-            self.data_path('metrics', name)
-        d.mkdir(parents=True, exist_ok=True)
-        return d
+    def lanes(self, address) -> Path:
+        """The directory of a collection, such as the per-machine lanes of 'events'."""
+        try:
+            node = self._layout().node(address)
+            return self._checked(self._layout().place_root(node.place, check=False) / node.dir)
+        except (OSError, ValueError, TypeError, RuntimeError) as exc:
+            raise ConfigError(str(exc)) from exc
 
-    def compliance_dir(self) -> Path:
-        d = self.data_path('compliance')
-        d.mkdir(parents=True, exist_ok=True)
-        return d
+    def events_dir(self) -> Path:
+        return self.lanes('events')
+
+    def _checked(self, path) -> Path:
+        path = check(path)
+        if not path.is_relative_to(self.root):
+            raise ValueError('runtime path escapes selected config root')
+        return path
+
+    def _layout(self):
+        if self._lay is None:
+            from fleet_guards.runtime import layout
+            self._lay = layout(source_root=REPO, companion=self.root)
+        return self._lay
 
 
 def load(explicit: str | None = None) -> Config:

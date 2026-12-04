@@ -20,7 +20,7 @@ def digest(value):
 
 
 def safe_id(value):
-    if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', value)
+    if (not isinstance(value, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,127}', value)
             or value.endswith('.') or value.split('.')[0].upper() in {
                 'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}):
         raise ValueError('run_id must be a safe directory component')
@@ -41,14 +41,14 @@ def intent(record):
 
 
 def save(cfg, record):
-    path = cfg.data_path('metrics', 'runs', safe_id(record['run_id'])+'.json')
+    path = cfg.store('runs', run=safe_id(record['run_id']))
     record.update(aggregate(record))
     private_storage._replace(path, json.dumps(record, ensure_ascii=False))
 
 
 @contextmanager
 def lock(cfg, run_id):
-    path = cfg.data_path('metrics', 'runs', run_id+'.lock')
+    path = cfg.lanes('runs') / (run_id+'.lock')
     with path.open('x', encoding='utf-8') as stream:
         stream.write('run active; inspect stale lock before removal\n')
     try:
@@ -181,13 +181,11 @@ def execute(cfg, campaign, *, env=None, clock=None, rng=None, conversion_window_
         if resume and run_id is None:
             raise ValueError('resume requires an explicit run_id')
         run_id = safe_id(run_id) if run_id is not None else 'run-'+uuid.uuid4().hex
-        cfg.metrics_dir()
-        directory = cfg.data_path('metrics', 'runs')
-        directory.mkdir(exist_ok=True)
-        path = cfg.data_path('metrics', 'runs', run_id+'.json')
+        cfg.lanes('runs').mkdir(parents=True, exist_ok=True)
+        path = cfg.store('runs', run=run_id)
         with lock(cfg, run_id):
-            band = bandit.Bandit(cfg.data_path('metrics', 'bandit-state.json'), rng=rng)
-            thr = throttle.Throttle(cfg.data_path('metrics', 'throttle-state.json'), clock=clock, rng=rng)
+            band = bandit.Bandit(cfg.store('bandit'), rng=rng)
+            thr = throttle.Throttle(cfg.store('throttle'), clock=clock, rng=rng)
             if resume:
                 record = json.loads(private_storage.read_text(path))
                 validate(record, cfg, campaign, channel)
@@ -259,9 +257,9 @@ def execute(cfg, campaign, *, env=None, clock=None, rng=None, conversion_window_
                             safe_to_retry=result.get('safe_to_retry', False), eligibility=result['eligibility'])
                 save(cfg, record)
             save(cfg, record)
-            evs = events.read(cfg.data_path('metrics', 'events.jsonl'))
+            evs = events.read(cfg.events_dir())
             reward, reward_status = learning.credit_observations(
-                cfg.data_path('metrics', 'bandit-state.json'), evs, arm_id=record['pick']['arm_id'],
+                cfg.store('bandit'), evs, arm_id=record['pick']['arm_id'],
                 decision_ids=[item['idempotency_key'] for item in record['items']],
                 conversion_window_s=conversion_window_s, now=clock())
             result = aggregate(record)

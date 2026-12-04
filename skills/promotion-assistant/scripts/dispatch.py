@@ -52,8 +52,8 @@ def review(payload, *, cfg, channel):
     policy = dict(cfg.policy(channel))
     policy.setdefault('banned_claims', cfg.banned_claims)
     policy.setdefault('physical_address', (cfg.product.get('compliance', {}) or {}).get('physical_address'))
-    suppression = compliance.load_suppression(cfg.data_path('metrics', 'suppression.csv'))
-    consent = compliance.load_consent_ledger(cfg.data_path('compliance', 'consent-ledger.jsonl'))
+    suppression = compliance.load_suppression(cfg.store('suppression'))
+    consent = compliance.load_consent_ledger(cfg.store('consent'))
     recipient = compliance.normalize_recipient(payload.get('recipient'))
     record = consent.get(recipient) or {}
     if payload.get('audience_mode') == 'owned_broadcast':
@@ -114,9 +114,8 @@ def dispatch(decision: dict, *, cfg, throttle, env=None) -> dict:
     payload.setdefault('destination', payload.get('recipient'))
     payload.setdefault('idempotency_key', decision.get('idempotency_key') or hashlib.sha256(
         json.dumps([decision.get('decision_id'), platform, account, action, payload], sort_keys=True).encode()).hexdigest())
-    cfg.metrics_dir()
-    events_path = cfg.data_path('metrics', 'events.jsonl')
-    dryrun_path = cfg.data_path('metrics', 'dry-run.jsonl.d', machine_role.machine_id()+'.jsonl')
+    events_path = cfg.events_dir()
+    dryrun_path = cfg.store('previews', machine=machine_role.machine_id())
     ok, reasons, eligibility, policy = review(payload, cfg=cfg, channel=channel)
     reasons = list(decision.get('review_reasons', [])) + reasons
     if payload['account'] != account:

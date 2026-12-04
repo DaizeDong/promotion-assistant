@@ -15,38 +15,38 @@
                   "description": "One file per campaign; the file name is the campaign name passed to --campaign."}
   },
   "x-config": {
-    "schema_version": 1,
+    "schema_version": 2,
     "skill": "promotion-assistant",
     "discovery": {"env": "PROMOTION_ASSISTANT_CONFIG", "sibling": "promotion-assistant-config"},
     "documents": {
-      "product": {"artifact": "config-product"},
-      "providers": {"artifact": "config-providers"},
-      "channels": {"artifact": "config-channels"},
-      "audiences": {"artifact": "config-audiences"},
-      "campaigns": {"artifact": "config-campaigns"}
+      "product": {"node": "product"},
+      "providers": {"node": "providers"},
+      "channels": {"node": "channels"},
+      "audiences": {"node": "audiences"},
+      "campaigns": {"node": "campaigns"}
     },
     "assets": {
-      "brief": {"artifact": "config-brief", "format": "text", "required": false,
+      "brief": {"node": "brief", "format": "text", "required": false,
                 "description": "Owner notes for drafting: positioning, personas and per-channel notes. No code reads it; Claude reads it before writing copy."}
     },
     "secrets": {
-      "discord_bot_token": {"sources": ["artifact:runtime_bindings#PROMO_DISCORD_BOT_TOKEN"],
+      "discord_bot_token": {"sources": ["node:provider-credentials#PROMO_DISCORD_BOT_TOKEN"],
                             "description": "Bot token of a dedicated promotion bot on your own Discord server."},
-      "discord_announce_channel": {"sources": ["artifact:runtime_bindings#PROMO_DISCORD_ANNOUNCE_CHANNEL_ID"],
+      "discord_announce_channel": {"sources": ["node:provider-credentials#PROMO_DISCORD_ANNOUNCE_CHANNEL_ID"],
                                    "description": "Numeric id of the announce channel the bot posts to."},
-      "mastodon_token": {"sources": ["artifact:runtime_bindings#PROMO_MASTODON_TOKEN"],
+      "mastodon_token": {"sources": ["node:provider-credentials#PROMO_MASTODON_TOKEN"],
                          "description": "Mastodon app access token with write:statuses."},
-      "bluesky_app_password": {"sources": ["artifact:runtime_bindings#PROMO_BLUESKY_APP_PASSWORD"],
+      "bluesky_app_password": {"sources": ["node:provider-credentials#PROMO_BLUESKY_APP_PASSWORD"],
                                "description": "Bluesky app password for the handle in providers /bluesky/handle."},
-      "reddit_client_id": {"sources": ["artifact:reddit-credentials#REDDIT_CLIENT_ID"],
+      "reddit_client_id": {"sources": ["node:reader-credentials#REDDIT_CLIENT_ID"],
                            "description": "Reddit script-app client id for the read-only participation reader."},
-      "reddit_client_secret": {"sources": ["artifact:reddit-credentials#REDDIT_CLIENT_SECRET"],
+      "reddit_client_secret": {"sources": ["node:reader-credentials#REDDIT_CLIENT_SECRET"],
                                "description": "Reddit script-app client secret."},
-      "reddit_username": {"sources": ["artifact:reddit-credentials#REDDIT_USERNAME"],
+      "reddit_username": {"sources": ["node:reader-credentials#REDDIT_USERNAME"],
                           "description": "Reddit account the reader authenticates as."},
-      "reddit_password": {"sources": ["artifact:reddit-credentials#REDDIT_PASSWORD"],
+      "reddit_password": {"sources": ["node:reader-credentials#REDDIT_PASSWORD"],
                           "description": "Password of that Reddit account."},
-      "reddit_user_agent": {"sources": ["artifact:reddit-credentials#REDDIT_USER_AGENT"],
+      "reddit_user_agent": {"sources": ["node:reader-credentials#REDDIT_USER_AGENT"],
                             "description": "User agent Reddit requires for API reads."}
     },
     "env": {
@@ -62,7 +62,7 @@
   "$defs": {
     "secret_ref": {
       "type": ["string", "null"],
-      "pattern": "^(env:[A-Z][A-Z0-9_]*|artifact:[a-z0-9]+([-_][a-z0-9]+)*(#[A-Za-z0-9_.-]+)?)$"
+      "pattern": "^(env:[A-Z][A-Z0-9_]*|node:[a-z0-9]+(-[a-z0-9]+)*(#[A-Za-z0-9_.-]+)?)$"
     },
     "product": {
       "type": "object",

@@ -1,11 +1,90 @@
 {
   "transitions": [
     {
-      "from": 0, "to": 1, "kind": "transform", "module": "0001_from_legacy.py",
+      "from": 0,
+      "to": 1,
+      "kind": "transform",
+      "module": "0001_from_legacy.py",
       "summary": "Adopt config.schema.json: product, registry rows with their channel policies, audiences, campaigns and the non-secret runtime.env values move under config/; keys no code reads move to config/brief.json",
-      "legacy_markers": ["product.json", "registry.json"],
-      "sources": ["product.json", "registry.json", "audiences.json", "channels/*/policy.json", "copy/*.json", "runtime.env"],
-      "retire": ["product.json#/schema_version", "registry.json#/schema_version", "registry.json#/spec_version", "registry.json#/product", "registry.json#/channels/*/slug"]
+      "legacy_markers": [
+        "product.json",
+        "registry.json"
+      ],
+      "sources": [
+        "product.json",
+        "registry.json",
+        "audiences.json",
+        "channels/*/policy.json",
+        "copy/*.json",
+        "runtime.env"
+      ],
+      "retire": [
+        "product.json#/schema_version",
+        "registry.json#/schema_version",
+        "registry.json#/spec_version",
+        "registry.json#/product",
+        "registry.json#/channels/*/slug"
+      ]
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "kind": "transform",
+      "module": "0002_layout.py",
+      "layout": "v2.json",
+      "summary": "Adopt layout.json: config keeps its documents (campaigns move to config/campaigns/), credential bindings move to secrets/providers.env, runtime records move from metrics/ and compliance/ to data/, runbooks and the retired compliance policy move to notes/, and setup leftovers are deleted",
+      "sources": [
+        "runtime.env",
+        "config/copy/*.json",
+        "metrics/events.jsonl.d/*.jsonl",
+        "metrics/dry-run.jsonl.d/*.jsonl",
+        "metrics/runs/*.json",
+        "metrics/schedule-requests/*.json"
+      ],
+      "data_moves": [
+        {
+          "from": "metrics/bandit-state.json",
+          "to": "data/bandit.json"
+        },
+        {
+          "from": "metrics/throttle-state.json",
+          "to": "data/throttle.json"
+        },
+        {
+          "from": "metrics/suppression.csv",
+          "to": "data/compliance/suppression.csv"
+        },
+        {
+          "from": "compliance/consent-ledger.jsonl",
+          "to": "data/compliance/consent.jsonl"
+        },
+        {
+          "from": "compliance/policy.json",
+          "to": "notes/compliance-policy.json"
+        },
+        {
+          "from": "runbooks/new-machine.md",
+          "to": "notes/runbooks/new-machine.md"
+        },
+        {
+          "from": "runbooks/live-authorize.md",
+          "to": "notes/runbooks/live-authorize.md"
+        },
+        {
+          "from": "runbooks/ban-recovery.md",
+          "to": "notes/runbooks/ban-recovery.md"
+        }
+      ],
+      "data_deletes": [
+        "metrics/.gitkeep",
+        "secrets/.gitkeep",
+        "secrets/README.md",
+        "secrets/mastodon-main.env.template",
+        "secrets/reddit.env.template",
+        "compliance/consent-ledger.template.jsonl",
+        "CHANGELOG.md",
+        "PHILOSOPHY.md"
+      ]
     }
   ]
 }

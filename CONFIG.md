@@ -1,8 +1,8 @@
 # Configuration
 
 Everything promotion-assistant reads from its private companion. The schema is
-[config.schema.json](config.schema.json); the blocks below are generated from it, the storage
-contract and the migrations, and the prose around them covers workflows. What the companion stores
+[config.schema.json](config.schema.json); the blocks below are generated from it,
+[layout.json](layout.json) and the migrations, and the prose around them covers workflows. What the companion stores
 besides configuration, and how long it is kept, is in [DATA.md](DATA.md).
 
 The engine is product-agnostic: one companion holds one product, its channels, audiences and
@@ -31,7 +31,7 @@ Optional groups:
 <!-- /generated:config-setup -->
 
 Then add one file per channel under `config/channels/` (its name is the slug), one file per
-campaign under `config/copy/`, and the recipient segments in `config/audiences.json` when you send
+campaign under `config/campaigns/`, and the recipient segments in `config/audiences.json` when you send
 addressed email. Commit the companion. `config_cli.py doctor` checks the configuration;
 `python skills/promotion-assistant/scripts/cli.py doctor` adds the per-channel resource checks.
 READY covers configuration and local resources, never live delivery.
@@ -66,7 +66,7 @@ prints the exact steps.
 | `providers` | `config/providers.json` | single | always active |
 | `channels` | `config/channels/*.json` | collection, one file per item | always active |
 | `audiences` | `config/audiences.json` | single | always active |
-| `campaigns` | `config/copy/*.json` | collection, one file per item | always active |
+| `campaigns` | `config/campaigns/*.json` | collection, one file per item | always active |
 <!-- /generated:config-documents -->
 
 ## Fields
@@ -159,7 +159,7 @@ Each file `config/channels/*.json` is one item; the file name is its key.
 
 ### `campaigns`
 
-Each file `config/copy/*.json` is one item; the file name is its key.
+Each file `config/campaigns/*.json` is one item; the file name is its key.
 
 | Pointer | Type | Default | Scope | Override | Description |
 |---|---|---|---|---|---|
@@ -191,7 +191,7 @@ Each file `config/copy/*.json` is one item; the file name is its key.
 
 ## Secrets
 
-Credential values are never versioned, here or in the companion. `runtime.env` holds one
+Credential values are never versioned, here or in the companion. `secrets/providers.env` holds one
 `KEY=VALUE` line per secret; a value of the form `cv://<record>/<credential>` is resolved through
 the credvault package when a dispatch reads it, and the vault is the only source and recovery route.
 Ambient environment variables never supply a credential. `secrets/reddit.env` is gitignored and
@@ -202,15 +202,15 @@ Resolved only inside a run, first present source first; never printed.
 
 | Secret | Sources in Order | Description |
 |---|---|---|
-| `discord_bot_token` | `artifact:runtime_bindings#PROMO_DISCORD_BOT_TOKEN` | Bot token of a dedicated promotion bot on your own Discord server. |
-| `discord_announce_channel` | `artifact:runtime_bindings#PROMO_DISCORD_ANNOUNCE_CHANNEL_ID` | Numeric id of the announce channel the bot posts to. |
-| `mastodon_token` | `artifact:runtime_bindings#PROMO_MASTODON_TOKEN` | Mastodon app access token with write:statuses. |
-| `bluesky_app_password` | `artifact:runtime_bindings#PROMO_BLUESKY_APP_PASSWORD` | Bluesky app password for the handle in providers /bluesky/handle. |
-| `reddit_client_id` | `artifact:reddit-credentials#REDDIT_CLIENT_ID` | Reddit script-app client id for the read-only participation reader. |
-| `reddit_client_secret` | `artifact:reddit-credentials#REDDIT_CLIENT_SECRET` | Reddit script-app client secret. |
-| `reddit_username` | `artifact:reddit-credentials#REDDIT_USERNAME` | Reddit account the reader authenticates as. |
-| `reddit_password` | `artifact:reddit-credentials#REDDIT_PASSWORD` | Password of that Reddit account. |
-| `reddit_user_agent` | `artifact:reddit-credentials#REDDIT_USER_AGENT` | User agent Reddit requires for API reads. |
+| `discord_bot_token` | `node:provider-credentials#PROMO_DISCORD_BOT_TOKEN` | Bot token of a dedicated promotion bot on your own Discord server. |
+| `discord_announce_channel` | `node:provider-credentials#PROMO_DISCORD_ANNOUNCE_CHANNEL_ID` | Numeric id of the announce channel the bot posts to. |
+| `mastodon_token` | `node:provider-credentials#PROMO_MASTODON_TOKEN` | Mastodon app access token with write:statuses. |
+| `bluesky_app_password` | `node:provider-credentials#PROMO_BLUESKY_APP_PASSWORD` | Bluesky app password for the handle in providers /bluesky/handle. |
+| `reddit_client_id` | `node:reader-credentials#REDDIT_CLIENT_ID` | Reddit script-app client id for the read-only participation reader. |
+| `reddit_client_secret` | `node:reader-credentials#REDDIT_CLIENT_SECRET` | Reddit script-app client secret. |
+| `reddit_username` | `node:reader-credentials#REDDIT_USERNAME` | Reddit account the reader authenticates as. |
+| `reddit_password` | `node:reader-credentials#REDDIT_PASSWORD` | Password of that Reddit account. |
+| `reddit_user_agent` | `node:reader-credentials#REDDIT_USER_AGENT` | User agent Reddit requires for API reads. |
 <!-- /generated:config-secrets -->
 
 ## Environment
@@ -229,11 +229,12 @@ Resolved only inside a run, first present source first; never printed.
 
 To upgrade a companion after a release, run
 `python skills/promotion-assistant/scripts/config_cli.py migrate`, read the plan, then rerun it with
-`--apply` (a companion from before schema 1 also needs `--previous-release <the installed release>`)
-and commit in the companion. The plan never prints values. Migration 1 moves keys that no code
+`--apply` (a companion from before schema 1 also needs `--previous-release <the installed release>`),
+regenerate the companion README and commit in the companion. The plan never prints values. Migration 1 moves keys that no code
 reads into `config/brief.json` unchanged; YAML copy and audience files are not read any more, so
 convert them to JSON first.
 
 <!-- generated:config-versions -->
 - Schema 1 (transform): Adopt config.schema.json: product, registry rows with their channel policies, audiences, campaigns and the non-secret runtime.env values move under config/; keys no code reads move to config/brief.json.
+- Schema 2 (transform): Adopt layout.json: config keeps its documents (campaigns move to config/campaigns/), credential bindings move to secrets/providers.env, runtime records move from metrics/ and compliance/ to data/, runbooks and the retired compliance policy move to notes/, and setup leftovers are deleted.
 <!-- /generated:config-versions -->

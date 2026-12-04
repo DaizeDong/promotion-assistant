@@ -227,7 +227,7 @@ def cmd_participate(args):
                                      "content": args.aff_code or "reddit_participation"},
                                 graduated=graduated, thread=thread,
                                 compliance_ok=ok, compliance_reasons=reasons)
-        _events.append(cfg.metrics_dir() / "events.jsonl", ev)
+        _events.append(cfg.events_dir(), ev)
         print("=" * 66)
         print("DRAFT REPLY  (edit in your own voice, then post BY HAND)")
         print("=" * 66)
@@ -249,7 +249,7 @@ def cmd_participate(args):
         except ValueError as exc:
             print("status requires a valid --sub: %s" % exc, file=sys.stderr)
             return 2
-        evs = _events.read(cfg.metrics_dir() / "events.jsonl")
+        evs = _events.read(cfg.events_dir())
         entries = _pp.confirmed_entries(evs, community=community)
         account = {
             "age_days": args.age_days, "karma": args.karma,
@@ -349,17 +349,17 @@ def cmd_authorize(args):
     print("To go LIVE on channel %r (irreversible outreach — only after you control the account):" % args.channel)
     print("  1) python skills/promotion-assistant/scripts/config_cli.py set product /send_mode live")
     print("  2) export PROMO_LIVE_AUTHORIZED_%s=<any-non-empty-token>" % ch)
-    print("  3) bind the channel's secrets in the companion's runtime.env as cv:// references (never values); run doctor")
-    print("Until BOTH are present, dispatch() simulates and writes metrics/dry-run.jsonl.d/<machine-id>.jsonl (zero egress).")
+    print("  3) bind the channel's secrets in the companion's secrets/providers.env as cv:// references (never values); run doctor")
+    print("Until BOTH are present, dispatch() simulates and writes data/previews/<machine-id>.jsonl (zero egress).")
     return 0
 
 
 def cmd_report(args):
     cfg = _load(args)
-    evs = _events.read(cfg.metrics_dir() / "events.jsonl")
+    evs = _events.read(cfg.events_dir())
     if args.bandit:
         from scripts import bandit as _b
-        b = _b.Bandit(cfg.metrics_dir() / "bandit-state.json")
+        b = _b.Bandit(cfg.store('bandit'))
         rows = sorted(b.arms.values(), key=lambda a: -(a["alpha"] / (a["alpha"] + a["beta"])))
         print("%-16s %8s %8s %8s" % ("arm", "alpha", "beta", "mean"))
         for a in rows:

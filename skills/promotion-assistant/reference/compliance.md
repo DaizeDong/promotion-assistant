@@ -4,8 +4,8 @@
 Returns `(ok, reasons)`; `dispatch()` rejects on any reason, there is no warn-and-send path.
 - **CAN-SPAM** (email): real From/Reply-to, non-deceptive subject, real physical postal address,
   functional unsubscribe.
-- **GDPR/PECR/CASL**: EU/EEA recipients must have a lawful basis in `compliance/consent-ledger.jsonl`.
-- **Suppression** (`metrics/suppression.csv`): unsub + hard-bounce + complaint, checked every send,
+- **GDPR/PECR/CASL**: EU/EEA recipients must have a lawful basis in `data/compliance/consent.jsonl`.
+- **Suppression** (`data/compliance/suppression.csv`): unsub + hard-bounce + complaint, checked every send,
   unsub recorded immediately and permanently.
 - **Banned claims**: product `banned_claims` substrings rejected anywhere in subject/body.
 
@@ -35,7 +35,7 @@ period and learned capacity but wait for a normal refill before admitting anothe
 ## The Dry-Run Exit (`scripts/dispatch.py`, the One Outbound Function)
 fail-closed: real egress requires product `send_mode=="live"` **AND** env
 `PROMO_LIVE_AUTHORIZED_<CHANNEL>`. Missing either → SIMULATE: run the full pipeline (compliance →
-throttle), write an `event_type=simulated` row + a `metrics/dry-run.jsonl.d/<machine-id>.jsonl` record (would-send content +
+throttle), write an `event_type=simulated` row + a `data/previews/<machine-id>.jsonl` record (would-send content +
 estimated recipients), and perform ZERO network egress. So the metrics stream + bandit train with no
 real outreach. **Going live is per-channel and deliberate**, see the companion's
-`runbooks/live-authorize.md` and `cli.py authorize --channel <X>`.
+the companion's `notes/runbooks/live-authorize.md` and `cli.py authorize --channel <X>`.

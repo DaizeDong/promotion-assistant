@@ -2,7 +2,7 @@
 """L4 event schema + append-only event store (event sourcing).
 
 Every outbound action and every receipt becomes one JSONL line. The raw log is the
-source of truth; each machine appends only to its own lane ``events.jsonl.d/<machine-id>.jsonl``
+source of truth; each machine appends only to its own lane ``data/events/<machine-id>.jsonl``
 and readers merge every lane, so two machines never edit the same file; funnel counts, attribution and reward are *views* computed from it
 (metrics.py), so weights stay hot-swappable and reward is re-computable.
 
@@ -102,8 +102,8 @@ def _rows(payload):
 
 
 def _lane_dir(path) -> Path:
-    """The store at ``metrics/events.jsonl`` lives as one lane per machine under ``events.jsonl.d/``."""
-    return Path(str(path)+'.d')
+    """``path`` is the lanes directory (the companion's ``events`` node): one file per machine."""
+    return Path(path)
 
 
 def _lane(path) -> Path:

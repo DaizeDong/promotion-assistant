@@ -17,8 +17,8 @@ full payload and eligibility for blocked and eligible destinations.
 
 ## Run and Resume
 
-`run --campaign C --run-id ID` exclusively creates a durable run; an existing ID requires
-`--resume`. Resume uses the frozen arm, payloads and destination set, rejects scope changes, and
+`run --campaign C --run-id ID` exclusively creates a durable run (`ID` is lowercase letters,
+digits, `-` and `_`; the default is `run-<hex>`); an existing ID requires `--resume`. Resume uses the frozen arm, payloads and destination set, rejects scope changes, and
 never expands a changed audience file. Each item is durably marked uncertain before its provider
 is called. A matching sent receipt needs a remote message ID. Missing, mismatched or ambiguous
 replies stay uncertain; the default reconciler reports unknown and does not resend. Only matching

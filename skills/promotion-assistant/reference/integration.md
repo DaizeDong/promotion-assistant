@@ -18,7 +18,7 @@ Cross-channel dependencies use `block/--blocker-id`. Do not assume the installed
 
 `plan --days` is a positive horizon for the campaign's existing slots, not a repetition count.
 The first plan saves title, due_at, idempotency_key, ext and description in
-`metrics/schedule-requests/<64-hex-digest>.json` in the PRIVATE companion before invoking the helper.
+`data/schedules/<64-hex-digest>.json` in the PRIVATE companion before invoking the helper.
 Same-date retries reuse the saved due time, identity and fields even after tasks complete.
 Changed content or malformed requests stop with `ERR_SCHEDULE_CHANGED`; inspect the saved request
 and existing reminder before changing the plan. Intentional date changes use update or snooze

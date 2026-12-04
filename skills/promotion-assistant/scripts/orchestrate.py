@@ -35,7 +35,7 @@ def _iso(dt):
 def _schedule_request(cfg, request):
     """Freeze the first request before calling the base; retries keep its due time."""
     digest = request['idempotency_key'].removeprefix('promotion:')
-    path = cfg.data_path('metrics', 'schedule-requests', digest+'.json')
+    path = cfg.store('schedules', request=digest)
 
     def freeze(before):
         if before is None:
@@ -119,9 +119,8 @@ def prep_once(cfg, campaign: str, *, channel=None, rng=None):
     draw (arm/propensity/policy_version) is visible to OPE; the human's real post is logged later via
     record_post(), which writes the 'sent' event that closes the loop. Use for ToS-hostile surfaces
     (megathread, organic answers, Chub card, PH/HN) where an API post would be spam/ban."""
-    metrics_dir = cfg.metrics_dir()
-    events_path = metrics_dir / "events.jsonl"
-    band = _bandit.Bandit(metrics_dir / "bandit-state.json", rng=rng)
+    events_path = cfg.events_dir()
+    band = _bandit.Bandit(cfg.store('bandit'), rng=rng)
     arms = cfg.copy(campaign)
     if channel:  # prep for a specific channel: restrict the arm pool to that channel's arms
         arms = [a for a in arms if a.get("channel") == channel]
@@ -169,7 +168,7 @@ def record_participation(cfg, url: str, *, thread=None, draft_id=None, participa
         thread = _participation.thread_identity(thread)
         if _participation.thread_identity(url) != thread:
             raise ValueError('publication permalink does not belong to the stated source thread')
-        path = cfg.data_path('metrics', 'events.jsonl')
+        path = cfg.events_dir()
         rows = _events.read(path)
         draft = None
         if draft_id is not None:
@@ -198,7 +197,7 @@ def record_post(cfg, channel: str, url: str, *, arm_id=None, campaign=None, deci
     """Link a real prepared choice, or honestly record an explicit human arm choice."""
     try:
         url = _participation.canonical_permalink(url)
-        path = cfg.data_path('metrics', 'events.jsonl')
+        path = cfg.events_dir()
         rows = _events.read(path)
         prepared = None
         if not arm_id or decision_id:

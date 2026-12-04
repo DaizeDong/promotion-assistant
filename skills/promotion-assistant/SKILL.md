@@ -69,7 +69,7 @@ is declared in `config.schema.json`, and `scripts/config_cli.py` (`where`, `init
 `show`, `doctor`, `migrate`) is the only way to change it from the command line. Before writing
 copy, read the companion's drafting brief (asset `brief` in CONFIG.md) when it exists: the
 owner's positioning, personas and channel notes. Before dispatch, run doctor against the selected root; credentials are declared
-secrets bound in its `runtime.env` as cv:// references resolved at dispatch, and READY covers local
+secrets bound in its `secrets/providers.env` as cv:// references resolved at dispatch, and READY covers local
 configuration and resources, not live delivery. Run the following commands from
 `skills/promotion-assistant`.
 
@@ -98,7 +98,7 @@ The source thread and final `give` or `ask` type are required for every particip
 1. **dry-run is the default.** Every real send/post/DM goes through the single `dispatch()` exit,
    which fail-closed asserts product `send_mode=="live"` **and** env
    `PROMO_LIVE_AUTHORIZED_<CHANNEL>`. Missing either → it simulates (full pipeline, `simulated`
-   event + a `dry-run.jsonl.d/` lane record, zero egress). Build/test never sends to real audiences.
+   event + a `data/previews/` lane record, zero egress). Build/test never sends to real audiences.
 2. **Compliance fail-closed.** No physical address / no unsubscribe / suppressed recipient / EU
    recipient without a lawful basis → the send is rejected, not warned. CAN-SPAM + GDPR are gates.
 3. **Throttle + humanize.** token-bucket + AIMD (429 → halve + cooldown), warmup state machine (no
@@ -106,7 +106,7 @@ The source thread and final `give` or `ask` type are required for every particip
    copy per account; give each account its own arm rather than reusing identical copy.
 4. **Private storage.** Real copy, audiences, consent and runtime DATA are versioned in the
    PRIVATE companion. Credential values stay in the external credential vault and are never
-   versioned anywhere; the companion's `runtime.env` names them by `cv://` reference; see
+   versioned anywhere; the companion's `secrets/providers.env` names them by `cv://` reference; see
    [CONFIG.md](../../CONFIG.md#secrets). No real values belong in this public skill tree.
 5. **Don't reimplement the base.** Scheduling → `schedule-reminder` CLI only (never its .db/SQL);
    alerts → the configured Discord relay; email → the configured `reviewed-email-v1` helper.

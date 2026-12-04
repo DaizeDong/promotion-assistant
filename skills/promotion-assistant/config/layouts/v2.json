@@ -1,0 +1,126 @@
+{
+  "layout_version": 2,
+  "skill": "promotion-assistant",
+  "companion": {
+    "config": {
+      "nodes": {
+        "product": {
+          "path": "product.json",
+          "format": "json",
+          "description": "The promoted product: identity, drafting inputs, email footer facts and the global send mode; overrides only."
+        },
+        "providers": {
+          "path": "providers.json",
+          "format": "json",
+          "description": "Non-secret provider settings: the email helper, Discord embeds, the Mastodon instance and the Bluesky handle."
+        },
+        "channels": {
+          "path": "channels",
+          "entry": "{channel}.json",
+          "params": {"channel": "[a-z0-9][a-z0-9-]*"},
+          "format": "json",
+          "description": "One registered channel per file, named by its slug: identity, audience mode and throttle policy."
+        },
+        "audiences": {
+          "path": "audiences.json",
+          "format": "json",
+          "description": "Addressed recipient segments that campaign arms target."
+        },
+        "campaigns": {
+          "path": "campaigns",
+          "entry": "{campaign}.json",
+          "params": {"campaign": "[a-z0-9][a-z0-9_-]*"},
+          "format": "json",
+          "description": "One campaign per file, named by the campaign: its arms, which the bandit chooses between."
+        },
+        "brief": {
+          "path": "brief.json",
+          "format": "json",
+          "description": "Drafting brief: positioning, personas and per-channel notes; no code reads it, Claude reads it before writing copy."
+        }
+      }
+    },
+    "secrets": {
+      "nodes": {
+        "provider-credentials": {
+          "path": "providers.env",
+          "format": "lines",
+          "track": "versioned",
+          "recovery": "credential-store",
+          "writer": "owner",
+          "description": "KEY=VALUE bindings for the posting providers, each a credential-store reference resolved at dispatch, never a value."
+        },
+        "reader-credentials": {
+          "path": "reddit.env",
+          "format": "lines",
+          "track": "local",
+          "recovery": "re-login",
+          "writer": "owner",
+          "description": "KEY=VALUE login of the read-only forum reader used by participate discover; machine-local."
+        }
+      }
+    },
+    "data": {
+      "nodes": {
+        "compliance": {
+          "path": "compliance",
+          "description": "Inputs of the compliance gate, reloaded on every dispatch and resume.",
+          "nodes": {
+            "consent": {
+              "path": "consent.jsonl",
+              "format": "jsonl",
+              "writer": "owner",
+              "protect": true,
+              "description": "Lawful-basis and withdrawal records per recipient; the latest row wins. Never delete a withdrawal to enable sending."
+            },
+            "suppression": {
+              "path": "suppression.csv",
+              "format": "lines",
+              "protect": true,
+              "description": "Normalized recipients that are never contacted: unsubscribes, hard bounces and complaints."
+            }
+          }
+        },
+        "runs": {
+          "path": "runs",
+          "entry": "{run}.json",
+          "params": {"run": "[a-z0-9][a-z0-9_-]*"},
+          "format": "json",
+          "protect": true,
+          "description": "One reviewed run per file: frozen per-destination payloads, idempotency keys and delivery receipts, used by resume and reconciliation."
+        },
+        "events": {
+          "path": "events",
+          "entry": "{machine}.jsonl",
+          "format": "jsonl",
+          "protect": true,
+          "description": "Append-only funnel events (deliveries, simulations, drafts, observations), one lane per machine, merged on read."
+        },
+        "previews": {
+          "path": "previews",
+          "entry": "{machine}.jsonl",
+          "format": "jsonl",
+          "description": "Would-send payloads and eligibility from simulated dispatch, one lane per machine; removable once reviewed."
+        },
+        "bandit": {
+          "path": "bandit.json",
+          "format": "json",
+          "description": "Discounted posterior per arm with the credited observation identities, so no observation is credited twice."
+        },
+        "throttle": {
+          "path": "throttle.json",
+          "format": "json",
+          "description": "Admission state per channel: token buckets, reservations, warmup stage and cooldowns."
+        },
+        "schedules": {
+          "path": "schedules",
+          "entry": "{request}.json",
+          "params": {"request": "[0-9a-f]{64}"},
+          "format": "json",
+          "description": "Frozen calendar requests sent to the scheduler, keyed by idempotency digest, so a replan reuses the same identity and due time."
+        }
+      }
+    },
+    "optional": ["notes"]
+  }
+}

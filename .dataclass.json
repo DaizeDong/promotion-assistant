@@ -5,13 +5,15 @@
     "Credential values live only in an external credential vault; the companion's runtime.env names them by cv:// reference, and config.schema.json declares each as a secret.",
     "Real DATA is physically absent from this public source tree, including ignored paths."
   ],
-  "_audited": "2026-12-02: the owner's configuration (config/, runtime.env, secrets/, the .skill-config.json stamp) is DATA beside metrics/, compliance/ and runs/, read only from the PRIVATE companion that skill_config.py resolves through fleet_guards.runtime; it never falls back to this tree. Runtime Config also requires the selected root to sit in a separate Git worktree outside this source tree before reading product data or resolving writes (path checks only; visibility is not checked at runtime). Metrics, compliance and per-run destinations are canonicalized and confined to that selection. Existing hardlinked runtime files are rejected.",
+  "_audited": "2026-12-02: the owner's configuration (config/, secrets/, the .skill-config.json stamp) is DATA beside data/ and notes/ as layout.json declares them, plus the pre-layout metrics/, compliance/ and runs/, read only from the PRIVATE companion that skill_config.py resolves through fleet_guards.runtime; it never falls back to this tree. Runtime Config also requires the selected root to sit in a separate Git worktree outside this source tree before reading product data or resolving writes (path checks only; visibility is not checked at runtime). Metrics, compliance and per-run destinations are canonicalized and confined to that selection. Existing hardlinked runtime files are rejected.",
   "data": [
+    "config/",
+    "secrets/",
+    "data/",
+    "notes/",
     "metrics/",
     "compliance/",
-    "runs/",
-    "config/",
-    "secrets/"
+    "runs/"
   ],
   "data_sealed": [],
   "fixture": [],

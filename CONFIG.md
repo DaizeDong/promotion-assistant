@@ -15,7 +15,7 @@ Create an empty PRIVATE repository, clone it, then initialize it and fill the re
 the commands from the repository root.
 
 <!-- generated:config-setup -->
-Discovery: `--config-dir`, then `PROMOTION_ASSISTANT_CONFIG`, then `PROMOTION_ASSISTANT_DATA_DIR` when it ends in `data`, then a proven sibling `promotion-assistant-config`.
+Discovery: `--config-dir`, then `PROMOTION_ASSISTANT_CONFIG`, then a proven sibling `promotion-assistant-config`; `PROMOTION_ASSISTANT_DATA_DIR` is retired and refused.
 
 ```bash
 python skills/promotion-assistant/scripts/config_cli.py init --config-dir <private-clone>

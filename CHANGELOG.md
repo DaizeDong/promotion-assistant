@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [0.4.1] - 2026-12-04
+
+### Fixed
+- `PROMOTION_ASSISTANT_DATA_DIR` is refused with a rename instruction to `PROMOTION_ASSISTANT_CONFIG`, as schema 2 requires; the vendored `skill_config.py` no longer honours it.
+
+### Added
+- `config_cli.py migrate --inventory-local` records this machine's untracked companion and machine-local files (path, size, sha256, never values) in `.git/skill-migrate/`; `--apply` also writes `plan.json`, pre-images and a progress log there; `--apply --local-only` moves the recorded files after another machine pulls a migrated companion; `--finish` deletes the workspace.
+
 ## [0.4.0] - 2026-12-04
 
 ### Changed

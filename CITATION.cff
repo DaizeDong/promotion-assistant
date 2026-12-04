@@ -5,8 +5,8 @@ type: software
 authors:
   - alias: DaizeDong
 abstract: "Automate multi-channel product promotion (email/posts/forum/DM), track conversion funnel, self-tune via feedback."
-version: "0.3.2"
-date-released: "2026-12-02"
+version: "0.4.0"
+date-released: "2026-12-04"
 license: MIT
 repository-code: "https://github.com/DaizeDong/promotion-assistant"
 url: "https://github.com/DaizeDong/promotion-assistant"

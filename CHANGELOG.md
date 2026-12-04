@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [0.4.0] - 2026-12-04
+
+### Changed
+- The companion is one tree, `layout.json` (schema 2), designed from what the skill does: owner
+  settings under `config/` (campaigns now in `config/campaigns/`), credential bindings in
+  `secrets/providers.env` and the machine-local reader login in `secrets/reddit.env`, and every
+  runtime record under `data/`: `compliance/` (consent, suppression), `runs/`, `events/` and
+  `previews/` (one lane per machine), `bandit.json`, `throttle.json` and `schedules/`. The owner's
+  runbooks live in `notes/`. `storage.contract.json` is gone.
+- Code reaches companion files by address through `fleet_guards.runtime.layout`; secrets use
+  `node:` references.
+- Run IDs are lowercase letters, digits, `-` and `_`.
+- The vendored config loader and CLI follow skill-smith v4.
+
+### Upgrade
+- Run `config_cli.py migrate`, then `migrate --apply`, regenerate the companion README and commit.
+  Migration 2 only renames files (values and bytes unchanged) and deletes setup leftovers
+  (`secrets/README.md`, credential templates, folder markers, the consent template and the copied
+  CHANGELOG and PHILOSOPHY).
+
 ## [0.3.2] - 2026-12-02
 
 - README has a full Simplified Chinese copy, README_CN.md, and both carry a language switcher at the top.

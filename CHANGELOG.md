@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [0.5.0] - 2026-12-06
+
+- Install promotion-assistant from its own Claude Code marketplace.
+- Find the skill through English and Chinese requests for multi-channel product promotion. Both READMEs compare outreach and publishing workflows using each project's documentation.
+- Clarify that the funnel includes simulated sends and that automated delivery records require provider receipts.
+
 ## [0.4.2] - 2026-12-04
 
 ### Fixed

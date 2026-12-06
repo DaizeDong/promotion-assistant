@@ -1,6 +1,6 @@
 ---
 name: promotion-assistant
-description: Automate multi-channel product promotion (email/posts/forum/DM), track conversion funnel, self-tune via feedback.
+description: Plans multi-channel product promotion, previews outreach and tracks conversions. Use for “promote my product across email, forums and social media” or “帮我做多渠道产品推广”。
 ---
 
 # promotion-assistant
@@ -16,9 +16,9 @@ The reasons behind the hard rules below, and the alternatives they reject, are i
 
 ## When to Use and When to Stop
 
-- **Use** when promoting a *shipped* product across many channels with quantified feedback: bulk
-  email + multi-platform posting (覆盖式) and forum replies + DMs (精准式), with daily multi-account
-  upkeep, funnel attribution, and self-evolving tactics.
+- **Use** when a product team wants to preview a campaign across email, owned social channels
+  and forums, then compare recorded clicks, replies and conversions by channel. Prepare forum
+  copy for the operator to publish.
 - **Route elsewhere:** use the host's single-post workflow for a one-off post within the user's authorization. Pure market/competitor research
   → `market-intel`. Scheduling/reminders themselves → this skill *delegates* to the
   `schedule-reminder` base (it does not reimplement scheduling).

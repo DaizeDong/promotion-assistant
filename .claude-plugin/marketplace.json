@@ -1,0 +1,26 @@
+{
+  "name": "promotion-assistant",
+  "owner": {
+    "name": "DaizeDong"
+  },
+  "metadata": {
+    "description": "Plans multi-channel product promotion, previews outreach and tracks conversions. Use for “promote my product across email, forums and social media” or “帮我做多渠道产品推广”。"
+  },
+  "plugins": [
+    {
+      "name": "promotion-assistant",
+      "source": "./",
+      "description": "Plans multi-channel product promotion, previews outreach and tracks conversions. Use for “promote my product across email, forums and social media” or “帮我做多渠道产品推广”。",
+      "tags": [
+        "product-promotion",
+        "marketing-automation",
+        "email-marketing",
+        "social-media",
+        "community-marketing",
+        "campaign-management",
+        "conversion-tracking",
+        "outreach"
+      ]
+    }
+  ]
+}

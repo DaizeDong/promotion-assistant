@@ -1,0 +1,88 @@
+{
+  "checked": "2026-12-06",
+  "criteria": [
+    {
+      "id": "output",
+      "label": {
+        "en": "What You Get",
+        "zh-CN": "能准备什么"
+      }
+    },
+    {
+      "id": "delivery",
+      "label": {
+        "en": "How It Reaches the Audience",
+        "zh-CN": "怎么发出去"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "promotion-assistant",
+      "url": "skills/promotion-assistant/SKILL.md",
+      "self": true,
+      "values": {
+        "output": {
+          "en": "Outreach previews for each destination and a conversion funnel by channel",
+          "zh-CN": "逐个目标预览推广内容，按渠道查看转化漏斗"
+        },
+        "delivery": {
+          "en": "Authorized adapters send email and owned-channel posts. A person publishes prepared forum posts.",
+          "zh-CN": "授权后可发邮件或在自有账号和服务器上发帖。论坛帖由人发布。"
+        }
+      }
+    },
+    {
+      "name": "marketing-skill",
+      "url": "https://github.com/marcosmodly/marketing-skill#readme",
+      "values": {
+        "output": {
+          "en": "Content calendars, email sequences and posts tailored to community rules",
+          "zh-CN": "内容日历、系列邮件，以及按社区规则起草的帖子"
+        },
+        "delivery": {
+          "en": "After confirmation, hand content to a webhook or publish through a platform API.",
+          "zh-CN": "确认内容后交给 webhook，或通过平台 API 发布。"
+        }
+      }
+    },
+    {
+      "name": "Postiz Agent CLI",
+      "url": "https://github.com/gitroomhq/postiz-agent#readme",
+      "values": {
+        "output": {
+          "en": "Social posts with media attachments and analytics for individual posts",
+          "zh-CN": "可附带图片等素材的社交帖子，以及单篇帖子的效果数据"
+        },
+        "delivery": {
+          "en": "Save a draft or schedule a post for a connected social account.",
+          "zh-CN": "可以存草稿，也可以为已连接的社交账号定时发帖。"
+        }
+      }
+    },
+    {
+      "name": "cold-email (marketingskills)",
+      "url": "https://github.com/coreyhaines31/marketingskills/blob/main/skills/cold-email/SKILL.md",
+      "values": {
+        "output": {
+          "en": "B2B outreach emails and follow-ups tailored to the prospect",
+          "zh-CN": "针对潜在企业客户起草初次联系邮件和后续跟进邮件"
+        },
+        "delivery": {
+          "en": "Provides sending and sequencing guides for Instantly, lemlist and Outreach.",
+          "zh-CN": "提供 Instantly、lemlist 和 Outreach 的发信与跟进设置指南。"
+        }
+      }
+    }
+  ],
+  "measured": [
+    {
+      "date": "2026-12-06",
+      "result": {
+        "en": "Claude Code 2.1.337 installed and enabled this plugin in a fresh configuration. To reproduce from a checkout, run `claude plugin install promotion-assistant --marketplace ./`.",
+        "zh-CN": "在全新配置中，Claude Code 2.1.337 成功安装并启用了这个插件。在本地仓库根目录运行 `claude plugin install promotion-assistant --marketplace ./` 即可复现。"
+      },
+      "evidence": ".claude-plugin/marketplace.json"
+    }
+  ]
+}

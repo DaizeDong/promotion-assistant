@@ -10,6 +10,13 @@
     },
     "ROADMAP.md": {
       "why": "committed public work"
+    },
+    "alternatives.json": {
+      "why": "readers compare campaign outputs and publishing workflows",
+      "watch": [
+        "skills/promotion-assistant/scripts/providers.py",
+        "skills/promotion-assistant/scripts/metrics.py"
+      ]
     }
   },
   "pending": {},

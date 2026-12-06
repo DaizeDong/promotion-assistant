@@ -1,21 +1,21 @@
 {
   "name": "promotion-assistant",
   "version": "0.4.2",
-  "description": "Automate multi-channel product promotion (email/posts/forum/DM), track conversion funnel, self-tune via feedback.",
+  "description": "Plans multi-channel product promotion, previews outreach and tracks conversions. Use for “promote my product across email, forums and social media” or “帮我做多渠道产品推广”。",
   "author": {
     "name": "DaizeDong"
   },
   "homepage": "https://github.com/DaizeDong/promotion-assistant",
   "license": "MIT",
   "keywords": [
+    "product-promotion",
     "marketing-automation",
-    "growth",
+    "email-marketing",
     "social-media",
-    "email",
+    "community-marketing",
+    "campaign-management",
+    "conversion-tracking",
     "outreach",
-    "analytics",
-    "bandit",
-    "compliance",
     "skill"
   ]
 }

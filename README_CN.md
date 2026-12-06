@@ -30,7 +30,7 @@
 
 资料核对日期为 2026-12-06，项目链接指向各自的说明。
 
-- 在全新配置中，Claude Code 2.1.337 成功安装并启用了这个插件。在本地仓库根目录运行 `claude plugin install promotion-assistant --marketplace ./` 即可复现。 (2026-12-06, [证据](.claude-plugin/marketplace.json))
+- 在全新配置中，Claude Code 2.1.337 成功安装并启用了这个插件。在本地仓库根目录运行 `claude plugin install promotion-assistant --marketplace ./` 即可复现。 (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## 安装

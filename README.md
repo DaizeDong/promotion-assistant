@@ -30,7 +30,7 @@ Each campaign pairs copy with a destination. The skill checks each item and save
 
 Project documentation checked on 2026-12-06.
 
-- Claude Code 2.1.337 installed and enabled this plugin in a fresh configuration. To reproduce from a checkout, run `claude plugin install promotion-assistant --marketplace ./`. (2026-12-06, [evidence](.claude-plugin/marketplace.json))
+- Claude Code 2.1.337 installed and enabled this plugin in a fresh configuration. To reproduce from a checkout, run `claude plugin install promotion-assistant --marketplace ./`. (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## Install
